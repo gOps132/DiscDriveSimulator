@@ -56,11 +56,6 @@
     fill: #fff;
 }
 
-.dock-btn:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-}
-
 .dock-btn-label {
     margin-top: -0.5rem;
     padding: 0 0.7rem;

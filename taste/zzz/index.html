@@ -157,10 +157,12 @@ figure{position:relative;margin:0;width:88px;text-align:center}figcaption{font:8
 </style>
 <div class="d"><div class="wm" aria-hidden="true"></div><div class="h">Session Ledger</div><div class="b"><strong>Reel Spool <small>× 12</small></strong>Each spool buys one more pass through the booth.</div></div>
 </template>
-<template id="motion" data-name="Motion · spin up, scan sweep, gold flare, card pop" data-w="480" data-h="420">
+<template id="motion" data-name="Motion · spin up, scan sweep, gold flare, card pop" data-w="480">
 <style>
 :host{display:block;position:relative;height:100%;background:radial-gradient(rgba(255,255,255,.06) 1px, transparent 1.6px) 0 0 / 6px 6px,var(--taste-panel);color:var(--taste-ink);font-family:var(--taste-sans);overflow:hidden}
-.stage{position:relative;width:240px;height:240px;margin:24px auto 0;border-radius:50%;background:#000;box-shadow:0 0 0 5px var(--taste-line)}
+/* Clipped: the turning and flaring layers would otherwise change the piece's scroll height mid-run. */
+.root{overflow:hidden;padding:24px 0 56px}
+.stage{position:relative;width:240px;height:240px;margin:0 auto;border-radius:50%;background:#000;box-shadow:0 0 0 5px var(--taste-line)}
 .rec{position:absolute;inset:14px;border-radius:50%;background:repeating-radial-gradient(circle,#2a2a2a 0 2px,#161616 2px 7px)}
 .rec::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(transparent 0 8%,rgba(255,255,255,.28) 12%,transparent 18% 58%,rgba(255,255,255,.14) 62%,transparent 68%)}
 .hub{position:absolute;inset:78px;border-radius:50%;background:radial-gradient(circle,#000 0 8%,var(--taste-accent) 9% 100%);z-index:1}

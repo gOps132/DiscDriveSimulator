@@ -9,7 +9,7 @@
 <PageTitle>Drive Disc Simulator</PageTitle>
 
 <div class="app-screen @(activeView == AppView.BardicNeedle ? "app-screen--bardic" : "")">
-    <HeaderBar @bind-ActiveView="activeView" OnOpenStorage="OpenStorageModal" OnReset="ResetInitial" />
+    <HeaderBar ActiveView="activeView" ActiveViewChanged="ShowView" OnOpenStorage="OpenStorageModal" OnReset="ResetInitial" />
 
     @* Both views stay mounted so a cleanup run keeps its progress while the other tab is open. *@
     <div class="app-view" hidden="@(activeView != AppView.RoutineCleanup)">
@@ -74,6 +74,7 @@
         int total = result.TotalDrops > 0 ? result.TotalDrops : result.GeneratedDiscs.Count;
         if (total > 0)
         {
+            bardicRef?.CancelTuning();
             obtainModalSource = "ROUTINE";
             modalDiscs = ObtainSummary.DiscsFor(result);
             showObtainModal = true;
@@ -164,8 +165,15 @@
 
 
 
+    private void ShowView(AppView view)
+    {
+        if (view != AppView.BardicNeedle) bardicRef?.CancelTuning();
+        activeView = view;
+    }
+
     private void OpenStorageModal()
     {
+        bardicRef?.CancelTuning();
         showStorageModal = true;
     }
 

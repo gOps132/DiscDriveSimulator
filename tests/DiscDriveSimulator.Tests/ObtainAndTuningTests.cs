@@ -62,8 +62,8 @@ public class ObtainAndTuningTests
     {
         var sequence = new TuningSequence();
 
-        Assert.True(sequence.TryStart());
-        Assert.False(sequence.TryStart());
+        Assert.NotNull(sequence.TryStart());
+        Assert.Null(sequence.TryStart());
         Assert.True(sequence.IsRunning);
     }
 
@@ -71,36 +71,51 @@ public class ObtainAndTuningTests
     public async Task TuningSequence_SkipFinishesAtOnceAndKeepsTheResult()
     {
         var sequence = new TuningSequence();
-        sequence.TryStart();
-        var play = sequence.PlayAsync(TimeSpan.FromMinutes(1));
+        var run = sequence.TryStart()!;
+        var play = sequence.PlayAsync(run, TimeSpan.FromMinutes(1));
 
         sequence.Skip();
 
         Assert.True(await play.WaitAsync(TimeSpan.FromSeconds(5)));
+        sequence.Finish(run);
         Assert.False(sequence.IsRunning);
-        Assert.True(sequence.TryStart());
     }
 
     [Fact]
-    public async Task TuningSequence_CancelDropsTheResult()
+    public async Task TuningSequence_CancelDropsTheResultAndUnlocksAtOnce()
     {
         var sequence = new TuningSequence();
-        sequence.TryStart();
-        var play = sequence.PlayAsync(TimeSpan.FromMinutes(1));
+        var play = sequence.PlayAsync(sequence.TryStart()!, TimeSpan.FromMinutes(1));
 
         sequence.Cancel();
 
-        Assert.False(await play.WaitAsync(TimeSpan.FromSeconds(5)));
         Assert.False(sequence.IsRunning);
+        Assert.False(await play.WaitAsync(TimeSpan.FromSeconds(5)));
+    }
+
+    [Fact]
+    public async Task TuningSequence_CancelledBeforeItPlaysNeverShowsItsResultNorEndsTheNextRun()
+    {
+        var sequence = new TuningSequence();
+        var stale = sequence.TryStart()!;
+        sequence.Cancel();
+        var next = sequence.TryStart();
+        Assert.NotNull(next);
+
+        Assert.False(await sequence.PlayAsync(stale, TimeSpan.FromMinutes(1)).WaitAsync(TimeSpan.FromSeconds(5)));
+        sequence.Finish(stale);
+
+        Assert.True(sequence.IsRunning);
     }
 
     [Fact]
     public async Task TuningSequence_PlaysOutWithNoWaitForReducedMotion()
     {
         var sequence = new TuningSequence();
-        sequence.TryStart();
+        var run = sequence.TryStart()!;
 
-        Assert.True(await sequence.PlayAsync(TimeSpan.Zero));
+        Assert.True(await sequence.PlayAsync(run, TimeSpan.Zero));
+        sequence.Finish(run);
         Assert.False(sequence.IsRunning);
     }
 }

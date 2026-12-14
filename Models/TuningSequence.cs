@@ -6,34 +6,45 @@ public sealed class TuningSequence
 {
     public static readonly TimeSpan Duration = TimeSpan.FromMilliseconds(750);
 
-    private TaskCompletionSource<bool>? current;
+    // One started sequence. The tune that started it holds on to it, so a cancelled tune that
+    // is still awaiting something can never finish a later one.
+    public sealed class Run
+    {
+        internal readonly TaskCompletionSource<bool> Outcome =
+            new(TaskCreationOptions.RunContinuationsAsynchronously);
+    }
+
+    private Run? current;
 
     public bool IsRunning => current != null;
 
-    // False while a sequence is already running, so a double click cannot spend twice.
-    public bool TryStart()
+    // Null while a sequence is already running, so a double click cannot spend twice.
+    public Run? TryStart() => current == null ? current = new Run() : null;
+
+    public void Skip() => current?.Outcome.TrySetResult(true);
+
+    // Ends the sequence at once: whatever asked for the cancel is already taking over the screen.
+    public void Cancel()
     {
-        if (current != null) return false;
-        current = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-        return true;
+        current?.Outcome.TrySetResult(false);
+        current = null;
     }
 
-    public void Skip() => current?.TrySetResult(true);
-
-    public void Cancel() => current?.TrySetResult(false);
-
-    // Waits out the animation and ends the sequence. False means it was cancelled.
-    public async Task<bool> PlayAsync(TimeSpan duration)
+    // Waits out the animation. False means it was cancelled.
+    public async Task<bool> PlayAsync(Run run, TimeSpan duration)
     {
-        var running = current;
-        if (running == null) return false;
-
+        var outcome = run.Outcome.Task;
         if (duration > TimeSpan.Zero)
         {
-            await Task.WhenAny(running.Task, Task.Delay(duration));
+            await Task.WhenAny(outcome, Task.Delay(duration));
         }
 
-        current = null;
-        return !(running.Task.IsCompletedSuccessfully && !running.Task.Result);
+        return !outcome.IsCompleted || outcome.Result;
+    }
+
+    // Releases the run. Safe to call after a cancel, when a newer run may already be current.
+    public void Finish(Run run)
+    {
+        if (current == run) current = null;
     }
 }
