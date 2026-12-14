@@ -692,14 +692,19 @@
     transition: all 0.15s ease;
 }
 
-.btn-run-simulation:hover {
+.btn-run-simulation:hover:not(:disabled) {
     background: #393d48;
     border-color: #ffcc00;
     transform: translateY(-1px);
 }
 
-.btn-run-simulation:active {
+.btn-run-simulation:active:not(:disabled) {
     transform: translateY(1px);
+}
+
+.btn-run-simulation:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
 }
 
 .btn-sim-text {

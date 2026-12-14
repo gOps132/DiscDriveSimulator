@@ -115,7 +115,7 @@
             {
                 // Jump to the inspected disc's page, but only on open. Doing this on every
                 // render would snap the player back whenever they paged away deliberately.
-                int index = Discs.FindIndex(d => d.Id == inspectedDisc.Id);
+                int index = Discs.FindIndex(d => d.Id == inspectedDisc!.Id);
                 if (index >= 0) currentPage = PagerState.PageForIndex(index);
             }
         }

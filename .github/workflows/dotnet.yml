@@ -20,20 +20,27 @@ jobs:
           dotnet-version: |
             10.0.x
 
+      # The repo has no solution file, and a bare `dotnet test` only picks up the app
+      # project, so target the test project. It references the app, which builds too.
       - name: Install dependencies
-        run: dotnet restore
+        run: dotnet restore tests/DiscDriveSimulator.Tests
 
       - name: Build
-        run: dotnet build --configuration Release --no-restore
+        run: dotnet build tests/DiscDriveSimulator.Tests --configuration Release --no-restore
 
       - name: Test
-        run: dotnet test --configuration Release --no-restore --verbosity normal
+        run: >-
+          dotnet test tests/DiscDriveSimulator.Tests --configuration Release --no-build
+          --verbosity normal --logger "trx;LogFileName=TestResults.trx"
+          --collect "XPlat Code Coverage;Format=json"
 
       - name: Publish test results
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: test-results
-          path: tests/DiscDriveSimulator.Tests/**/TestResults*.trx
+          path: tests/DiscDriveSimulator.Tests/TestResults/*.trx
+          if-no-files-found: error
           retention-days: 7
 
       - name: Publish coverage report
@@ -41,5 +48,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: coverage-report
-          path: tests/DiscDriveSimulator.Tests/coverage*.json
+          path: tests/DiscDriveSimulator.Tests/TestResults/**/coverage*.json
+          if-no-files-found: error
           retention-days: 7

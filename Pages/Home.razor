@@ -3,10 +3,12 @@
 @using DiscDriveSimulator.Services
 @inject ISimulationService Sim
 @inject StorageService Storage
+@inject IJSRuntime JS
+@implements IDisposable
 
 <PageTitle>Drive Disc Simulator</PageTitle>
 
-<div class="tuning-screen" tabindex="0" @onkeydown="HandleKeyDown" @ref="tuningScreenRef">
+<div class="tuning-screen">
     <!-- Top Header Bar -->
     <!-- Top Header Bar Component -->
     <HeaderBar OnOpenStorage="OpenStorageModal" OnReset="ResetInitial" />
@@ -61,7 +63,7 @@
 
 
 @code {
-    private ElementReference tuningScreenRef;
+    private DotNetObjectReference<Home>? selfRef;
     private int? selectedPartition = null;
     private DiscSet selectedCraftSet = DiscSet.SwingJazz;
     private bool showDiscSelectorModal = false;
@@ -92,19 +94,12 @@
     {
         Sim.OnChange += HandleSimStateChanged;
 
+        // The header and consoles render (with default state) while this load is awaiting, and
+        // only refresh when notified. SetState notifies them.
         var savedState = await Storage.LoadStateAsync();
-        if (savedState != null)
-        {
-            Sim.SetState(savedState);
-            selectedPartition = Sim.State.SelectedCraftPartition;
-            selectedCraftSet = Sim.State.SelectedCraftSet;
-        }
-        else
-        {
-            Sim.State.BatteryCharge = 240;
-            Sim.State.EtherBatteries = 0;
-            Sim.State.HiFiMasterCopies = 0;
-        }
+        Sim.SetState(savedState ?? new SimulationState());
+        selectedPartition = Sim.State.SelectedCraftPartition;
+        selectedCraftSet = Sim.State.SelectedCraftSet;
     }
 
     private void HandleSimStateChanged()
@@ -116,11 +111,10 @@
     {
         if (firstRender)
         {
-            try
-            {
-                await tuningScreenRef.FocusAsync();
-            }
-            catch { }
+            // Listens on the document: modals sit outside the page container, so a
+            // container-level handler misses keys once focus moves into one.
+            selfRef = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("appKeyboard.register", selfRef);
         }
     }
 
@@ -159,21 +153,25 @@
         Sim.NotifyStateChanged();
     }
 
-    private async Task HandleKeyDown(KeyboardEventArgs e)
+    [JSInvokable]
+    public async Task HandleKey(string key)
     {
-        if (int.TryParse(e.Key, out int num) && num >= 1 && num <= 6)
-        {
-            if (bardicNeedleRef != null)
-            {
-                await bardicNeedleRef.SelectPartition(num);
-            }
-        }
-        else if (e.Key == "Escape")
+        if (key == "Escape")
         {
             if (showDiscSelectorModal) CloseDiscSelectorModal();
             else if (showObtainModal) CloseObtainModal();
             else if (showStorageModal) CloseStorageModal();
         }
+        else if (int.TryParse(key, out int num) && num >= 1 && num <= 6)
+        {
+            // Partition shortcuts act on the console, which a modal covers.
+            if (showDiscSelectorModal || showObtainModal || showStorageModal) return;
+            if (bardicNeedleRef != null)
+            {
+                await bardicNeedleRef.SelectPartition(num);
+            }
+        }
+        StateHasChanged();
     }
 
 
@@ -196,9 +194,6 @@
     private async Task ResetInitial()
     {
         Sim.Reset();
-        Sim.State.BatteryCharge = 240;
-        Sim.State.EtherBatteries = 0;
-        Sim.State.HiFiMasterCopies = 0;
         selectedPartition = null;
         Sim.State.SelectedCraftPartition = null;
         selectedCraftSet = DiscSet.SwingJazz;
@@ -221,5 +216,6 @@
     public void Dispose()
     {
         Sim.OnChange -= HandleSimStateChanged;
+        selfRef?.Dispose();
     }
 }
