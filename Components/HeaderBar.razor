@@ -6,6 +6,13 @@
 @inject StorageService Storage
 
 <header class="top-bar">
+    @if (ActiveView == AppView.BardicNeedle)
+    {
+        <button type="button" class="back-btn" title="Back to Routine Cleanup" aria-label="Back to Routine Cleanup"
+                @onclick="() => ActiveViewChanged.InvokeAsync(AppView.RoutineCleanup)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4 10l5 5M4 10h11a5 5 0 0 1 0 10h-3" /></svg>
+        </button>
+    }
     <nav class="mode-switch" aria-label="View">
         <button type="button" class="mode-tab @(ActiveView == AppView.RoutineCleanup ? "active" : "")"
                 aria-current="@(ActiveView == AppView.RoutineCleanup ? "page" : null)"
@@ -30,52 +37,61 @@
     <div class="currencies">
         <div class="currency-pill">
             <img class="currency-icon" src="assets/Item_Battery_Charge.webp" alt="Battery Charge" />
-            <input type="text"
-                   inputmode="numeric"
-                   class="currency-input"
-                   maxlength="8"
-                   value="@batteryInputStr"
-                   @oninput="e => batteryInputStr = e.Value?.ToString() ?? string.Empty"
-                   @onblur="CommitBattery"
-                   @onkeydown="e => HandleCurrencyKeyDown(e, CommitBattery)"
-                   @onkeydown:stopPropagation="true"
-                   onfocus="this.select()"
-                   aria-label="Battery Charge"
-                   title="Battery Charge (Editable)" />
+            <span class="currency-field">
+                <span class="currency-digits" aria-hidden="true"><s>@LeadingZeros(batteryInputStr)</s>@batteryInputStr.Substring(LeadingZeros(batteryInputStr).Length)</span>
+                <input type="text"
+                       inputmode="numeric"
+                       class="currency-input"
+                       maxlength="8"
+                       value="@batteryInputStr"
+                       @oninput="e => batteryInputStr = e.Value?.ToString() ?? string.Empty"
+                       @onblur="CommitBattery"
+                       @onkeydown="e => HandleCurrencyKeyDown(e, CommitBattery)"
+                       @onkeydown:stopPropagation="true"
+                       onfocus="this.select()"
+                       aria-label="Battery Charge"
+                       title="Battery Charge (Editable)" />
+            </span>
             <button type="button" class="currency-add" title="Add 240 Battery Charge" aria-label="Add 240 Battery Charge"
                     @onclick="() => QuickAdd(240, 0, 0)">+</button>
         </div>
         <div class="currency-pill">
             <img class="currency-icon" src="assets/Item_Ether_Battery.webp" alt="Ether Batteries" />
-            <input type="text"
-                   inputmode="numeric"
-                   class="currency-input"
-                   maxlength="8"
-                   value="@etherInputStr"
-                   @oninput="e => etherInputStr = e.Value?.ToString() ?? string.Empty"
-                   @onblur="CommitEther"
-                   @onkeydown="e => HandleCurrencyKeyDown(e, CommitEther)"
-                   @onkeydown:stopPropagation="true"
-                   onfocus="this.select()"
-                   aria-label="Ether Batteries"
-                   title="Ether Batteries (Editable)" />
+            <span class="currency-field">
+                <span class="currency-digits" aria-hidden="true"><s>@LeadingZeros(etherInputStr)</s>@etherInputStr.Substring(LeadingZeros(etherInputStr).Length)</span>
+                <input type="text"
+                       inputmode="numeric"
+                       class="currency-input"
+                       maxlength="8"
+                       value="@etherInputStr"
+                       @oninput="e => etherInputStr = e.Value?.ToString() ?? string.Empty"
+                       @onblur="CommitEther"
+                       @onkeydown="e => HandleCurrencyKeyDown(e, CommitEther)"
+                       @onkeydown:stopPropagation="true"
+                       onfocus="this.select()"
+                       aria-label="Ether Batteries"
+                       title="Ether Batteries (Editable)" />
+            </span>
             <button type="button" class="currency-add" title="Add 10 Ether Batteries" aria-label="Add 10 Ether Batteries"
                     @onclick="() => QuickAdd(0, 10, 0)">+</button>
         </div>
         <div class="currency-pill">
             <img class="currency-icon" src="assets/Item_Hi-Fi_Master_Copy.webp" alt="Master Copies" />
-            <input type="text"
-                   inputmode="numeric"
-                   class="currency-input"
-                   maxlength="8"
-                   value="@hifiInputStr"
-                   @oninput="e => hifiInputStr = e.Value?.ToString() ?? string.Empty"
-                   @onblur="CommitHiFi"
-                   @onkeydown="e => HandleCurrencyKeyDown(e, CommitHiFi)"
-                   @onkeydown:stopPropagation="true"
-                   onfocus="this.select()"
-                   aria-label="Master Copies"
-                   title="Master Copies (Editable)" />
+            <span class="currency-field">
+                <span class="currency-digits" aria-hidden="true"><s>@LeadingZeros(hifiInputStr)</s>@hifiInputStr.Substring(LeadingZeros(hifiInputStr).Length)</span>
+                <input type="text"
+                       inputmode="numeric"
+                       class="currency-input"
+                       maxlength="8"
+                       value="@hifiInputStr"
+                       @oninput="e => hifiInputStr = e.Value?.ToString() ?? string.Empty"
+                       @onblur="CommitHiFi"
+                       @onkeydown="e => HandleCurrencyKeyDown(e, CommitHiFi)"
+                       @onkeydown:stopPropagation="true"
+                       onfocus="this.select()"
+                       aria-label="Master Copies"
+                       title="Master Copies (Editable)" />
+            </span>
             <button type="button" class="currency-add" title="Add 60 Master Copies" aria-label="Add 60 Master Copies"
                     @onclick="() => QuickAdd(0, 0, 60)">+</button>
         </div>
@@ -110,6 +126,10 @@
         etherInputStr = FormatDigits(Sim.State.EtherBatteries);
         hifiInputStr = FormatDigits(Sim.State.HiFiMasterCopies);
     }
+
+    // The padding zeros are dimmed; the last digit always reads as a value.
+    private static string LeadingZeros(string digits) =>
+        digits.Length == 0 ? "" : new string('0', digits.Take(digits.Length - 1).TakeWhile(c => c == '0').Count());
 
     private static string FormatDigits(int value)
     {

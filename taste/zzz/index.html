@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taste · ZZZ interface</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,600;0,700;0,800;1,700;1,800&display=swap">
+<style>
+  :root { --canvas: #2a2a2e; --canvas-ink: #9a9a9a; --canvas-ink-strong: #ededed; --canvas-panel: rgba(28,28,28,.92); --canvas-line: rgba(255,255,255,.1); }
+  :root {
+    --taste-ground: #000000;
+    --taste-panel: #171717;
+    --taste-well: #0d0d0d;
+    --taste-line: #383838;
+    --taste-ink: #ffffff;
+    --taste-ink-soft: #b4b4b4;
+    --taste-accent: #fbdc0c;
+    --taste-danger: #ce2a16;
+    --taste-lime: #9ee800;
+    --taste-sans: 'Poppins', 'Segoe UI', system-ui, sans-serif;
+    --taste-radius: 16px;
+    --taste-ease: cubic-bezier(.2,.8,.2,1);
+  }
+</style>
+<script src="canvas.js"></script>
+</head>
+<body>
+<!--
+TASTE · ZZZ INTERFACE (1920×1080 game screens)
+Source:   7 game screenshots (cleanup, battery dialog, two reward dialogs, tuning deck, track dialog, empty deck) · 2026-12
+          source.jpg is the reference: not committed, remove it before sharing
+Feels:    heavy black hi-fi hardware: pill controls, fine dot grain, one yellow for "selected", lime for the live socket
+Rules:    - Poppins 800 upright for titles at 55/1 and -0.02em; action labels 800 italic 27px, never condensed caps
+          - Black #000 bars, #171717 panels, #0d0d0d wells; depth is a 3px #000 rim plus a 1px #383838 outer hairline
+          - Controls are full pills (999px) with a #333 3px ring and a 6px checker dot grain at 6% white
+          - Selected = 4px #fbdc0c outline; the live socket = 8px #566e00 ring with a #9ee800 glow; never blue focus
+          - Dismiss is a red #ce2a16 lozenge (radius 50% left, 16px right), 88×56, black glyph on the close
+          - Motion 700ms: spin up, scan sweep, gold flare; rewards pop 60ms apart; still under reduced motion
+Swaps:    Inpin Hongmengti / ZZZ Neue (licensed) → Poppins: single-story a, round bowls, true heavy italic
+Avoid:    condensed or Impact-like caps, thin weights, flat grey buttons without the rim, more than one accent per state
+-->
+<template id="source" data-name="Source · tuning deck screenshot, 1920×1080, supplied by the user" data-w="720">
+<style>
+:host{display:block;background:#000}img{display:block;width:100%}
+</style>
+<img src="source.jpg" alt="Reference screenshot of the tuning deck">
+</template>
+<template id="palette" data-name="Palette · black hardware, one yellow" data-w="720">
+<style>
+:host{display:block;background:var(--taste-panel);color:var(--taste-ink);font:700 13px/18px var(--taste-sans)}
+.w{padding:28px}.s{display:flex;height:120px;border-radius:var(--taste-radius);overflow:hidden;box-shadow:0 0 0 1px var(--taste-line)}.s i{display:block}
+.k{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:22px}.k i{display:block;width:22px;height:22px;border-radius:50%;margin-bottom:6px;box-shadow:0 0 0 2px var(--taste-line)}
+.k span{display:block;font-weight:600;color:var(--taste-ink-soft);font-size:12px}
+</style>
+<div class="w"><div class="s"><i style="flex:26;background:#000000"></i><i style="flex:22;background:#171717"></i><i style="flex:16;background:#0d0d0d"></i><i style="flex:14;background:#272727"></i><i style="flex:8;background:#383838"></i><i style="flex:5;background:#ffffff"></i><i style="flex:4;background:#b4b4b4"></i><i style="flex:2;background:#fbdc0c"></i><i style="flex:1.5;background:#ce2a16"></i><i style="flex:1;background:#9ee800"></i><i style="flex:0.5;background:#ffb500"></i><i style="flex:0.5;background:#e400ee"></i><i style="flex:0.5;background:#03a7ff"></i></div><div class="k"><div><i style="background:#000000"></i>#000000<span>ground · bars, wells behind art</span></div><div><i style="background:#171717"></i>#171717<span>panel · cards, dialogs</span></div><div><i style="background:#0d0d0d"></i>#0d0d0d<span>well · inset boxes</span></div><div><i style="background:#272727"></i>#272727<span>rail · rows, headers</span></div><div><i style="background:#383838"></i>#383838<span>line · rings, hairlines</span></div><div><i style="background:#ffffff"></i>#ffffff<span>ink · titles, labels</span></div><div><i style="background:#b4b4b4"></i>#b4b4b4<span>ink soft · body in boxes</span></div><div><i style="background:#fbdc0c"></i>#fbdc0c<span>accent · selected, crafted tag</span></div><div><i style="background:#ce2a16"></i>#ce2a16<span>danger · back, close</span></div><div><i style="background:#9ee800"></i>#9ee800<span>lime · live socket glow</span></div><div><i style="background:#ffb500"></i>#ffb500<span>rank S · rarity bar</span></div><div><i style="background:#e400ee"></i>#e400ee<span>rank A · rarity bar</span></div><div><i style="background:#03a7ff"></i>#03a7ff<span>rank B · rarity bar</span></div></div></div>
+</template>
+<template id="fonts" data-name="Fonts · Poppins, upright and italic" data-w="620">
+<style>
+:host{display:block;background:var(--taste-panel);color:var(--taste-ink);font-family:var(--taste-sans)}
+.c{padding:28px}.aa{font-size:124px;line-height:1;font-weight:800;letter-spacing:-.03em}
+.set{font-weight:700;font-size:15px;line-height:24px;color:var(--taste-ink-soft);margin-top:8px}
+.r{display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-top:1px solid var(--taste-line);padding:12px 0;font-size:24px}
+.r span{font:600 12px/16px var(--taste-sans);color:var(--taste-ink-soft)}.n{margin-top:12px;font:600 13px var(--taste-sans);color:var(--taste-ink-soft)}
+</style>
+<div class="c"><div class="aa">Aa</div><div class="set">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz 0123456789 ×%+</div>
+<div class="r" style="font-weight:800"><b>Spin the record</b><span>800 · titles, stats</span></div>
+<div class="r" style="font-weight:800;font-style:italic"><b>Drop the needle</b><span>800 italic · actions</span></div>
+<div class="r" style="font-weight:700">Choose a groove<span>700 · body in boxes</span></div>
+<div class="r" style="font-weight:600">Side A, track four<span>600 · captions</span></div>
+<div class="n">Poppins · swap for the game's licensed face</div></div>
+</template>
+<template id="type-scale" data-name="Type scale · title to eyebrow" data-w="720">
+<style>
+:host{display:block;background:var(--taste-well);color:var(--taste-ink)}
+.r{display:flex;flex-direction:column;gap:4px;padding:14px 28px;border-top:1px solid #222}.r:first-child{border-top:0;padding-top:28px}.r:last-child{padding-bottom:28px}
+em{font:600 12px/16px var(--taste-sans);color:#8a8a8a}
+</style>
+<div class="r"><span style="font:800 55px/60px var(--taste-sans);letter-spacing:-0.02em;text-transform:normal;">Midnight Pressing</span><em>stage title · 800 · 55/60 · −0.02em</em></div><div class="r"><span style="font:800 34px/40px var(--taste-sans);letter-spacing:-0.01em;text-transform:normal;">Pick a pressing count</span><em>dialog title · 800 · 34/40 · −0.01em</em></div><div class="r"><span style="font:800 31px/36px var(--taste-sans);letter-spacing:0;text-transform:normal;">Studio Conditions</span><em>row header · 800 · 31/36 · 0</em></div><div class="r"><span style="font:italic 800 27px/32px var(--taste-sans);letter-spacing:0;text-transform:normal;">Press It Again</span><em>action · 800 italic · 27/32 · 0</em></div><div class="r"><span style="font:700 22px/24px var(--taste-sans);letter-spacing:0;text-transform:normal;">Each reel adds sixty minutes to the booth clock.</span><em>body · 700 · 22/24 · 0</em></div><div class="r"><span style="font:800 20px/22px var(--taste-sans);letter-spacing:0;text-transform:normal;">Booth 2 · Levels</span><em>panel label · 800 · 20/22 · 0</em></div><div class="r"><span style="font:800 13px/14px var(--taste-sans);letter-spacing:.04em;text-transform:uppercase;color:#6a6a6a">Liner notes</span><em>eyebrow · 800 · 13/14 · +0.04em</em></div>
+</template>
+<template id="signature" data-name="Signature · six-socket deck on striped dots" data-w="960">
+<style>
+:host{display:block;background:radial-gradient(rgba(255,255,255,.06) 1px, transparent 1.6px) 0 0 / 6px 6px, repeating-linear-gradient(135deg, rgba(255,255,255,.045) 0 3px, transparent 3px 9px), #0a0a0a;color:var(--taste-ink);font-family:var(--taste-sans)}
+.frame{margin:32px auto;width:620px;padding:14px;border-radius:26px;background:var(--taste-panel);box-shadow:0 0 0 3px #000,0 0 0 4px var(--taste-line),0 24px 60px rgba(0,0,0,.7)}
+.head{position:relative;margin:0;padding:12px 84px;border-radius:999px;background:var(--taste-ground);font:800 27px/28px var(--taste-sans);text-align:center}
+.lv{position:absolute;right:6px;top:50%;translate:0 -50%;width:60px;height:60px;border-radius:50%;box-shadow:0 0 0 3px var(--taste-line);display:grid;place-content:center;font-size:25px;line-height:.9}.lv small{display:block;font-size:9px;color:var(--taste-ink-soft)}
+svg{display:block;width:100%;margin-top:18px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.8))}
+.ring{filter:drop-shadow(0 0 10px var(--taste-lime))}
+.foot{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+button{border:0;border-radius:22px;background:#2a2a2a;padding:6px;color:var(--taste-ink);cursor:pointer;font:700 18px/24px var(--taste-sans)}
+button span{display:block;margin-top:4px;padding:12px;border-radius:999px;background:radial-gradient(rgba(255,255,255,.06) 1px, transparent 1.6px) 0 0 / 6px 6px, var(--taste-well);box-shadow:inset 0 0 0 3px #333;font:italic 800 24px/28px var(--taste-sans)}
+button:hover span{box-shadow:inset 0 0 0 3px var(--taste-accent)}button:active{transform:scale(.98)}button:focus-visible{outline:3px solid var(--taste-accent);outline-offset:2px}
+</style>
+<div class="frame"><p class="head">Choose a number to<br>load that groove<span class="lv">07<small>LEVEL</small></span></p><svg viewBox="0 0 870 778" role="img" aria-label="Six-socket tuning deck with a spinning record hub"><defs><radialGradient id="g" cx="50%" cy="42%"><stop offset="0" stop-color="#2d2d30"/><stop offset="1" stop-color="#232325"/></radialGradient></defs><path d="M352 43H518C560-12 672-12 718 43 752 80 752 150 732 190L770 258C850 268 870 330 866 388 866 450 838 505 770 517L732 588C770 660 752 730 690 760 626 792 556 778 518 733H352C314 778 244 792 180 760 118 730 100 660 138 588L100 517C32 505 4 450 4 388 0 330 20 268 100 258L138 190C118 150 118 80 152 43 198-12 310-12 352 43Z" fill="url(#g)" stroke="#050505" stroke-width="9"/><path d="M352 43H518C560-12 672-12 718 43 752 80 752 150 732 190L770 258C850 268 870 330 866 388 866 450 838 505 770 517L732 588C770 660 752 730 690 760 626 792 556 778 518 733H352C314 778 244 792 180 760 118 730 100 660 138 588L100 517C32 505 4 450 4 388 0 330 20 268 100 258L138 190C118 150 118 80 152 43 198-12 310-12 352 43Z" fill="none" stroke="#45454a" stroke-width="1.5" transform="translate(435 389) scale(.975) translate(-435 -389)"/><circle cx="435" cy="388" r="285" fill="none" stroke="#111" stroke-width="3"/><g transform="translate(252 137)"><circle r="112" fill="#1b1b1d" stroke="#050505" stroke-width="10"/><circle r="94" fill="none" stroke="#3a3a3e" stroke-width="2"/><circle r="74" fill="none" stroke="#111" stroke-width="3"/><circle r="56" fill="#202022" stroke="#333336" stroke-width="2"/><circle r="96" fill="#000"/><circle class="ring" r="98" fill="none" stroke="#566e00" stroke-width="18"/><path d="M-32 0H32M0-32V32" stroke="#9ee800" stroke-width="13" stroke-linecap="round"/></g><g transform="translate(615 137)"><circle r="112" fill="#1b1b1d" stroke="#050505" stroke-width="10"/><circle r="94" fill="none" stroke="#3a3a3e" stroke-width="2"/><circle r="74" fill="none" stroke="#111" stroke-width="3"/><circle r="56" fill="#202022" stroke="#333336" stroke-width="2"/><text y="28" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="80" fill="#4c4c52">6</text></g><g transform="translate(137 388)"><circle r="112" fill="#1b1b1d" stroke="#050505" stroke-width="10"/><circle r="94" fill="none" stroke="#3a3a3e" stroke-width="2"/><circle r="74" fill="none" stroke="#111" stroke-width="3"/><circle r="56" fill="#202022" stroke="#333336" stroke-width="2"/><text y="28" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="80" fill="#4c4c52">2</text></g><g transform="translate(733 388)"><circle r="112" fill="#1b1b1d" stroke="#050505" stroke-width="10"/><circle r="94" fill="none" stroke="#3a3a3e" stroke-width="2"/><circle r="74" fill="none" stroke="#111" stroke-width="3"/><circle r="56" fill="#202022" stroke="#333336" stroke-width="2"/><text y="28" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="80" fill="#4c4c52">5</text></g><g transform="translate(252 641)"><circle r="112" fill="#1b1b1d" stroke="#050505" stroke-width="10"/><circle r="94" fill="none" stroke="#3a3a3e" stroke-width="2"/><circle r="74" fill="none" stroke="#111" stroke-width="3"/><circle r="56" fill="#202022" stroke="#333336" stroke-width="2"/><text y="28" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="80" fill="#4c4c52">3</text></g><g transform="translate(615 641)"><circle r="112" fill="#1b1b1d" stroke="#050505" stroke-width="10"/><circle r="94" fill="none" stroke="#3a3a3e" stroke-width="2"/><circle r="74" fill="none" stroke="#111" stroke-width="3"/><circle r="56" fill="#202022" stroke="#333336" stroke-width="2"/><text y="28" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="80" fill="#4c4c52">4</text></g><g transform="translate(435 388)"><circle r="168" fill="#242426" stroke="#050505" stroke-width="7"/><path id="arc" d="M-148 0A148 148 0 0 1 148 0" fill="none"/><text font-family="Poppins" font-weight="800" font-size="24" letter-spacing="3" fill="#55555c"><textPath href="#arc" startOffset="66%" text-anchor="middle">MIX-DECK</textPath></text><circle r="134" fill="#0a0a0a"/><g class="spin"><circle r="124" fill="#5a5a5a"/><circle r="48" fill="none" stroke="#000" stroke-opacity=".22" stroke-width="2"/><circle r="57" fill="none" stroke="#000" stroke-opacity=".22" stroke-width="2"/><circle r="66" fill="none" stroke="#000" stroke-opacity=".22" stroke-width="2"/><circle r="75" fill="none" stroke="#000" stroke-opacity=".22" stroke-width="2"/><circle r="84" fill="none" stroke="#000" stroke-opacity=".22" stroke-width="2"/><circle r="93" fill="none" stroke="#000" stroke-opacity=".22" stroke-width="2"/><circle r="102" fill="none" stroke="#000" stroke-opacity=".22" stroke-width="2"/><circle r="111" fill="none" stroke="#000" stroke-opacity=".22" stroke-width="2"/><circle r="120" fill="none" stroke="#000" stroke-opacity=".22" stroke-width="2"/><circle r="92" fill="#4a4a4a"/><circle r="58" fill="#444"/><path d="M-36-36 36 36M36-36-36 36" stroke="#777" stroke-width="11"/><path d="M0 0 0-124A124 124 0 0 1 88-88Z" fill="#fff" opacity=".13"/><path d="M0 0 0 124A124 124 0 0 1-88 88Z" fill="#fff" opacity=".07"/></g></g><rect x="404" y="88" width="62" height="24" rx="10" fill="#0a0a0a"/><rect x="414" y="96" width="42" height="7" rx="3" fill="#8a7a3a"/><rect x="392" y="128" width="86" height="30" rx="15" fill="#111" stroke="#39393e"/><text x="435" y="149" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="17" fill="#b9b9bd">DRIVER</text><path d="M423 577h24l-12 13Z" fill="#b23a14"/><rect x="403" y="596" width="64" height="120" rx="32" fill="#070707"/><rect x="411" y="648" width="48" height="60" rx="24" fill="#222" stroke="#3a3a3e" stroke-width="2"/><g stroke="#08080a" stroke-width="12" stroke-linecap="round"><path d="M214 270l34 14M656 270l-34 14M214 506l34-14M656 506l-34-14"/></g></svg><div class="foot"><button type="button">◎ 3<span>Press × 01</span></button><button type="button">◎ 30<span>Press × 10</span></button></div></div>
+</template>
+<template id="buttons" data-name="Button · pill and striped action, five states" data-w="560">
+<style>
+:host{display:block;background:var(--taste-ground);font-family:var(--taste-sans)}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:32px;justify-items:center}.l{color:#8a8a8a;font:700 12px var(--taste-sans)}
+button{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:12px;height:56px;min-width:200px;padding:0 28px;border:0;border-radius:999px;background:radial-gradient(rgba(255,255,255,.06) 1px, transparent 1.6px) 0 0 / 6px 6px, var(--taste-well);box-shadow:inset 0 0 0 4px #333,0 0 0 2px #000;color:var(--taste-ink);font:italic 800 24px/1 var(--taste-sans);cursor:pointer;transition:box-shadow 120ms var(--taste-ease),transform 120ms var(--taste-ease)}
+button:hover,button.h{box-shadow:inset 0 0 0 4px var(--taste-accent),0 0 0 2px #000}button:active,button.p{transform:scale(.96);background-color:#222}
+button:focus-visible,button.f{outline:3px solid var(--taste-accent);outline-offset:3px}button:disabled{opacity:.4;cursor:not-allowed}
+.go{background:repeating-linear-gradient(115deg,transparent 0 18px,rgba(255,255,255,.09) 18px 30px),#161616}
+@media (prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+<div class="g"><span class="l">ghost: rest, hover, press, focus, off</span><span class="l">action: same five</span><button type="button" class=" " >Play It</button><button type="button" class="go " >Next Take</button><button type="button" class=" h" >Play It</button><button type="button" class="go h" >Next Take</button><button type="button" class=" p" >Play It</button><button type="button" class="go p" >Next Take</button><button type="button" class=" f" >Play It</button><button type="button" class="go f" >Next Take</button><button type="button" class=" " disabled>Play It</button><button type="button" class="go " disabled>Next Take</button></div>
+</template>
+<template id="dismiss" data-name="Button · red back and close lozenge" data-w="420">
+<style>
+:host{display:block;background:radial-gradient(rgba(255,255,255,.06) 1px, transparent 1.6px) 0 0 / 6px 6px,var(--taste-ground)}.g{display:flex;gap:28px;padding:32px;justify-content:center}
+button{width:88px;height:56px;border:0;border-radius:28px 16px 30px 28px;cursor:pointer;display:grid;place-items:center;background:var(--taste-danger);box-shadow:inset 0 0 0 3px #000,inset 0 0 0 6px #e5431f,0 0 0 4px #1d1d1d;transition:filter 120ms}
+button:hover{filter:brightness(1.18)}button:active{transform:scale(.95)}button:focus-visible{outline:3px solid var(--taste-accent);outline-offset:6px}
+.back{background:var(--taste-ground);box-shadow:inset 0 0 0 4px var(--taste-danger),0 0 0 4px #1d1d1d;border-radius:30px 26px 26px 30px}
+svg{width:34px;height:34px;fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}@media (prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+<div class="g"><button type="button" class="back" aria-label="Back"><svg viewBox="0 0 24 24" stroke="#ce2a16"><path d="M9 5 4 10l5 5M4 10h11a5 5 0 0 1 0 10h-3"/></svg></button><button type="button" aria-label="Close"><svg viewBox="0 0 24 24" stroke="#0a0a0a"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+</template>
+<template id="stage-card" data-name="Card · stage tile, rest and selected" data-w="640">
+<style>
+:host{display:block;background:var(--taste-panel)}.g{display:flex;gap:24px;padding:32px 36px}.card{display:grid;grid-template-columns:1fr auto;align-items:end;gap:10px;width:270px;height:124px;padding:14px 16px;border:0;border-radius:18px;background:repeating-linear-gradient(-45deg,transparent 0 30px,rgba(255,255,255,.025) 30px 46px),#222;box-shadow:inset 0 0 0 3px #111,0 0 0 2px var(--taste-line);color:var(--taste-ink);font:800 21px/26px var(--taste-sans);text-align:left;cursor:pointer}
+.card b{grid-column:1/-1}.card:hover{box-shadow:0 0 0 3px #666}.card.on{box-shadow:0 0 0 4px var(--taste-accent)}.card:focus-visible{outline:3px solid var(--taste-accent);outline-offset:6px}
+.d{display:flex;gap:4px}.d i{width:54px;height:54px;border-radius:50%;box-shadow:0 0 0 5px #000}
+.lv{text-align:right;color:#666;font:800 14px/14px var(--taste-sans)}.lv strong{display:block;font-size:44px;line-height:44px}
+</style>
+<div class="g"><button type="button" class="card on" aria-pressed="true"><b>Tape Hiss</b><span class="d"><i style="background:radial-gradient(circle,#111 0 6%,#d8b25a 7% 10%,transparent 11%),conic-gradient(from 40deg,#fff,#111,#fff,#111,#fff)"></i><i style="background:radial-gradient(circle,#111 0 6%,#d8b25a 7% 10%,transparent 11%),conic-gradient(from 40deg,#ffb500,#222,#ffb500,#222,#ffb500)"></i></span><span class="lv">LEVEL<strong>40</strong></span></button><button type="button" class="card" aria-pressed="false"><b>Night Static</b><span class="d"><i style="background:radial-gradient(circle,#111 0 6%,#d8b25a 7% 10%,transparent 11%),conic-gradient(from 40deg,#8a5cff,#1a1030,#8a5cff,#1a1030,#8a5cff)"></i><i style="background:radial-gradient(circle,#111 0 6%,#d8b25a 7% 10%,transparent 11%),conic-gradient(from 40deg,#3fd0ff,#0a2a3a,#3fd0ff,#0a2a3a,#3fd0ff)"></i></span><span class="lv">LEVEL<strong>40</strong></span></button></div>
+</template>
+<template id="reward-slot" data-name="Tile · reward slot with hex number and rank bar" data-w="520">
+<style>
+:host{display:block;background:var(--taste-ground);color:var(--taste-ink);font-family:var(--taste-sans)}.g{display:flex;gap:18px;padding:32px;justify-content:center}
+figure{position:relative;margin:0;width:88px;text-align:center}figcaption{font:800 20px/28px var(--taste-sans);margin-top:8px}
+.sl{position:relative;width:88px;height:88px;border-radius:16px;background:linear-gradient(var(--r),var(--r)) bottom/100% 20px no-repeat,#000;box-shadow:0 0 0 4px #3a3a3a;overflow:hidden}
+.sl i{position:absolute;left:14px;top:9px;width:60px;height:60px;border-radius:50%;box-shadow:0 4px 8px #000}.sl em{position:absolute;right:6px;bottom:12px;padding:0 5px;border-radius:4px;background:var(--r);box-shadow:0 0 0 2px #000;color:#000;font:italic 800 15px/18px var(--taste-sans)}
+.on .sl{box-shadow:0 0 0 6px var(--taste-accent)}
+.hex{position:absolute;left:-8px;top:-10px;width:30px;height:34px;display:grid;place-items:center;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(160deg,#666,#1c1c1c);font:800 18px var(--taste-sans)}
+</style>
+<div class="g"><figure class="on"><div class="sl" style="--r:#ffb500"><i style="background:radial-gradient(circle,#111 0 6%,#d8b25a 7% 10%,transparent 11%),conic-gradient(from 40deg,#fff,#e59ad8,#fff,#e59ad8,#fff)"></i><em>S</em></div><span class="hex">2</span><figcaption>1</figcaption></figure><figure class=""><div class="sl" style="--r:#ffb500"><i style="background:radial-gradient(circle,#111 0 6%,#d8b25a 7% 10%,transparent 11%),conic-gradient(from 40deg,#e2b060,#4a1a10,#e2b060,#4a1a10,#e2b060)"></i><em>S</em></div><span class="hex">1</span><figcaption>1</figcaption></figure><figure class=""><div class="sl" style="--r:#e400ee"><i style="background:radial-gradient(circle,#111 0 6%,#d8b25a 7% 10%,transparent 11%),conic-gradient(from 40deg,#fff,#c9a5ff,#fff,#c9a5ff,#fff)"></i><em>A</em></div><span class="hex">5</span><figcaption>1</figcaption></figure><figure class=""><div class="sl" style="--r:#03a7ff"><i style="background:radial-gradient(circle,#111 0 6%,#d8b25a 7% 10%,transparent 11%),conic-gradient(from 40deg,#cfe8ff,#1f5fb0,#cfe8ff,#1f5fb0,#cfe8ff)"></i><em>B</em></div><span class="hex">6</span><figcaption>1</figcaption></figure></div>
+</template>
+<template id="badges" data-name="Badge · boost burst, new tag, level coin, currency pill" data-w="560">
+<style>
+:host{display:block;background:radial-gradient(rgba(255,255,255,.06) 1px, transparent 1.6px) 0 0 / 6px 6px,var(--taste-panel);color:var(--taste-ink);font-family:var(--taste-sans)}.g{display:flex;flex-wrap:wrap;gap:32px;padding:32px;align-items:center;justify-content:center}
+.burst{width:86px;height:86px;display:grid;place-content:center;text-align:center;font:800 24px/22px var(--taste-sans);rotate:-6deg;background:linear-gradient(#ff3b3b,#ff9d1c 55%,#fff200);clip-path:polygon(50% 0,59% 12%,73% 5%,76% 20%,91% 20%,86% 34%,100% 41%,89% 51%,100% 63%,86% 69%,91% 83%,75% 82%,72% 96%,59% 89%,50% 100%,41% 89%,28% 96%,25% 82%,9% 83%,14% 69%,0 63%,11% 51%,0 41%,14% 34%,9% 20%,24% 20%,27% 5%,41% 12%);text-shadow:0 0 3px #000,0 2px 0 #000,2px 0 0 #000,-2px 0 0 #000,0 -2px 0 #000}.burst small{display:block;color:var(--taste-accent);font-size:19px}
+.lvl{position:relative;display:flex;align-items:center;height:52px;padding:0 6px 0 28px;border-radius:999px;background:var(--taste-line);box-shadow:0 0 0 3px #000;font:800 24px var(--taste-sans);color:var(--taste-ink-soft)}
+.lvl b{margin-left:20px;padding:5px 46px 5px 24px;border-radius:999px;background:var(--taste-well);color:var(--taste-ink);font-style:italic}.lvl b::after{content:"▾";position:absolute;right:22px}.new{position:absolute;right:120px;top:-12px;color:var(--taste-accent);font:italic 800 16px var(--taste-sans);text-shadow:0 0 4px #000,0 2px 0 #000}
+.coin{width:60px;height:60px;border-radius:50%;background:var(--taste-well);box-shadow:0 0 0 3px var(--taste-line);display:grid;place-content:center;text-align:center;font:800 26px/24px var(--taste-sans)}.coin small{display:block;font-size:9px;line-height:10px;color:var(--taste-ink-soft)}
+.cur{display:flex;align-items:center;gap:12px;height:56px;padding:0 8px 0 22px;border-radius:999px;background:var(--taste-ground);box-shadow:inset 0 0 0 4px #2b2b2b;font:800 24px var(--taste-sans);letter-spacing:.01em}.cur s{text-decoration:none;color:#666}.cur i{position:relative;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle,#111 0 6%,#d8b25a 7% 10%,transparent 11%),conic-gradient(from 40deg,#ffb500,#1d3a5a,#ffb500,#1d3a5a,#ffb500)}.cur i::after{content:"+";position:absolute;right:-4px;bottom:-4px;width:18px;height:18px;border-radius:50%;background:var(--taste-accent);color:#000;font:800 16px/18px var(--taste-sans);font-style:normal;text-align:center}
+</style>
+<div class="g"><div class="burst">100%<small>UP</small></div><div class="lvl">Booth Level<span class="new">NEW!</span><b>Lv. 40</b></div><div class="coin">07<small>LEVEL</small></div><div class="cur"><span><s>000000</s>57</span><i></i></div></div>
+</template>
+<template id="surfaces" data-name="Surface · dialog corner with watermark, well and hairline" data-w="560">
+<style>
+:host{display:block;background:repeating-linear-gradient(135deg, rgba(255,255,255,.045) 0 3px, transparent 3px 9px),#0a0a0a;color:var(--taste-ink);font-family:var(--taste-sans)}
+.d{position:relative;overflow:hidden;margin:32px;border-radius:26px;background:radial-gradient(rgba(255,255,255,.06) 1px, transparent 1.6px) 0 0 / 6px 6px,var(--taste-panel);box-shadow:0 0 0 3px #000,0 0 0 6px #262626}
+.h{padding:28px 32px 18px;background:var(--taste-well);font:800 34px/40px var(--taste-sans);color:var(--taste-ink-soft)}
+.wm::before{content:"PRESSING"}.wm{position:absolute;left:-12px;top:70px;font:800 150px/1 var(--taste-sans);color:rgba(0,0,0,.45);rotate:-10deg;transform:skewX(-10deg);white-space:nowrap}
+.b{position:relative;margin:26px 24px 24px;padding:20px 24px;border-radius:var(--taste-radius);background:var(--taste-ground);font:700 18px/24px var(--taste-sans);color:var(--taste-ink-soft)}.b strong{display:block;font:800 30px/36px var(--taste-sans);color:var(--taste-ink)}
+</style>
+<div class="d"><div class="wm" aria-hidden="true"></div><div class="h">Session Ledger</div><div class="b"><strong>Reel Spool <small>× 12</small></strong>Each spool buys one more pass through the booth.</div></div>
+</template>
+<template id="motion" data-name="Motion · spin up, scan sweep, gold flare, card pop" data-w="480">
+<style>
+:host{display:block;position:relative;height:100%;background:radial-gradient(rgba(255,255,255,.06) 1px, transparent 1.6px) 0 0 / 6px 6px,var(--taste-panel);color:var(--taste-ink);font-family:var(--taste-sans);overflow:hidden}
+/* Clipped: the turning and flaring layers would otherwise change the piece's scroll height mid-run. */
+.root{overflow:hidden;padding:24px 0 56px}
+.stage{position:relative;width:240px;height:240px;margin:0 auto;border-radius:50%;background:#000;box-shadow:0 0 0 5px var(--taste-line)}
+.rec{position:absolute;inset:14px;border-radius:50%;background:repeating-radial-gradient(circle,#2a2a2a 0 2px,#161616 2px 7px)}
+.rec::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(transparent 0 8%,rgba(255,255,255,.28) 12%,transparent 18% 58%,rgba(255,255,255,.14) 62%,transparent 68%)}
+.hub{position:absolute;inset:78px;border-radius:50%;background:radial-gradient(circle,#000 0 8%,var(--taste-accent) 9% 100%);z-index:1}
+.scan{position:absolute;inset:14px;border-radius:50%;background:conic-gradient(transparent 0 70%,rgba(158,232,0,0) 70%,rgba(158,232,0,.55) 99%,#e8ffb0 100%);opacity:0;z-index:2}
+.flare{position:absolute;inset:0;border-radius:50%;border:6px solid #ffc21c;box-shadow:0 0 28px 8px rgba(255,181,0,.8),inset 0 0 28px rgba(255,181,0,.8);opacity:0;z-index:3}
+.cards{display:flex;gap:14px;justify-content:center;margin-top:28px}.cards i{width:64px;height:64px;border-radius:12px;background:linear-gradient(#ffb500,#ffb500) bottom/100% 13px no-repeat,#000;box-shadow:0 0 0 3px #3a3a3a;opacity:0}
+.run .rec{animation:spin 700ms cubic-bezier(.5,0,.3,1) both}.run .scan{animation:scan 520ms 120ms linear both}.run .flare{animation:flare 420ms 430ms ease-out both}
+.run .cards i{animation:pop 320ms var(--taste-ease) both;animation-delay:calc(800ms + var(--i)*60ms)}
+@keyframes spin{to{transform:rotate(720deg)}}@keyframes scan{0%{opacity:0;transform:rotate(0)}15%,85%{opacity:1}100%{opacity:0;transform:rotate(360deg)}}
+@keyframes flare{0%{opacity:0;transform:scale(.3)}35%{opacity:1}100%{opacity:0;transform:scale(1.18)}}@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.7)}to{opacity:1;transform:none}}
+.paused *, .paused *::after{animation-play-state:paused!important}
+.pause{position:absolute;right:14px;bottom:12px;padding:6px 14px;border:0;border-radius:999px;background:var(--taste-well);color:var(--taste-ink-soft);font:italic 800 13px var(--taste-sans);cursor:pointer}.pause:focus-visible{outline:3px solid var(--taste-accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.rec,.scan,.flare,.cards i{animation:none!important}.cards i{opacity:1}}
+</style>
+<div class="root"><div class="stage"><div class="rec"></div><div class="scan"></div><div class="hub"></div><div class="flare"></div></div><div class="cards"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i></div></div><button class="pause" type="button">Pause</button>
+</template>
+<template id="application" data-name="Application · studio booking card built from the rules" data-w="600">
+<style>
+:host{display:block;background:repeating-linear-gradient(135deg, rgba(255,255,255,.045) 0 3px, transparent 3px 9px),#0a0a0a;color:var(--taste-ink);font-family:var(--taste-sans)}
+.d{margin:32px;padding:24px;border-radius:26px;background:radial-gradient(rgba(255,255,255,.06) 1px, transparent 1.6px) 0 0 / 6px 6px,var(--taste-panel);box-shadow:0 0 0 3px #000,0 0 0 4px var(--taste-line)}
+h3{margin:0 0 16px;font:800 34px/40px var(--taste-sans);letter-spacing:-.01em}
+.w{display:flex;justify-content:space-between;align-items:center;padding:12px 24px;border-radius:999px;background:var(--taste-well);font:800 20px var(--taste-sans)}.w span:last-child{color:var(--taste-lime)}
+.o{display:flex;gap:14px;margin:20px 0}.o button{flex:1;min-width:0;padding:0;height:64px;justify-content:center;border:0;border-radius:16px;background:#222;box-shadow:0 0 0 2px var(--taste-line);color:var(--taste-ink);font:800 20px var(--taste-sans);cursor:pointer}.o button[aria-pressed=true]{box-shadow:0 0 0 4px var(--taste-accent)}
+.a{display:flex;gap:14px;justify-content:center}button{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:12px;height:56px;min-width:200px;padding:0 28px;border:0;border-radius:999px;background:radial-gradient(rgba(255,255,255,.06) 1px, transparent 1.6px) 0 0 / 6px 6px, var(--taste-well);box-shadow:inset 0 0 0 4px #333,0 0 0 2px #000;color:var(--taste-ink);font:italic 800 24px/1 var(--taste-sans);cursor:pointer;transition:box-shadow 120ms var(--taste-ease),transform 120ms var(--taste-ease)}
+button:hover,button.h{box-shadow:inset 0 0 0 4px var(--taste-accent),0 0 0 2px #000}button:active,button.p{transform:scale(.96);background-color:#222}
+button:focus-visible,button.f{outline:3px solid var(--taste-accent);outline-offset:3px}button:disabled{opacity:.4;cursor:not-allowed}
+.go{background:repeating-linear-gradient(115deg,transparent 0 18px,rgba(255,255,255,.09) 18px 30px),#161616}
+@media (prefers-reduced-motion:reduce){button{transition:none}}button:focus-visible{outline:3px solid var(--taste-accent);outline-offset:4px}
+</style>
+<div class="d"><h3>Book the Booth</h3><div class="w"><span>Room tone</span><span>Quiet</span></div><div class="o"><button type="button" aria-pressed="true">30 min</button><button type="button" aria-pressed="false">60 min</button><button type="button" aria-pressed="false">90 min</button></div><div class="a"><button type="button">Cancel</button><button type="button" class="go">Confirm</button></div></div>
+</template>
+<script>
+  taste.setup('motion', (root) => {
+    const box = root.querySelector('.root'), btn = root.querySelector('.pause')
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { btn.hidden = true; return }
+    let paused = false
+    const play = () => { if (paused) return; box.classList.remove('run'); void box.offsetWidth; box.classList.add('run') }
+    play()
+    const id = setInterval(play, 2800)
+    btn.addEventListener('click', () => { paused = !paused; box.classList.toggle('paused', paused); btn.textContent = paused ? 'Play' : 'Pause' })
+    return () => clearInterval(id)
+  })
+  taste.setup('application', (root) => {
+    const all = [...root.querySelectorAll('.o button')]
+    all.forEach((b) => b.addEventListener('click', () => all.forEach((o) => o.setAttribute('aria-pressed', String(o === b)))))
+  })
+</script>
+</body>
+</html>

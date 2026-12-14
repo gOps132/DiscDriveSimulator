@@ -43,3 +43,15 @@
     right: 1rem;
     top: 0.6rem;
 }
+/* Reduced motion shows every end state, still. */
+@media (prefers-reduced-motion: reduce) {
+    .app-screen,
+    .app-screen *,
+    .app-screen *::before,
+    .app-screen *::after,
+    .modal-backdrop-overlay,
+    .modal-backdrop-overlay * {
+        animation: none !important;
+        transition: none !important;
+    }
+}

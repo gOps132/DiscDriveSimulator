@@ -11,11 +11,10 @@
              @onclick:stopPropagation="true">
             <div class="zzz-modal-header">
                 <div class="zzz-modal-title-group">
+                    <span class="ether-info" aria-hidden="true">!</span>
                     <span class="zzz-modal-title ether-modal-title">Select the number of uses</span>
                 </div>
-                <button type="button" class="zzz-close-btn" title="Close" @onclick="() => OnClose.InvokeAsync()">
-                    <img src="assets/IconCancel.png" alt="Close" />
-                </button>
+                <CloseButton OnClick="OnClose" />
             </div>
 
             <div class="ether-modal-body">

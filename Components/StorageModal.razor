@@ -29,7 +29,7 @@
     var (rangeStart, rangeEnd) = PagerState.RangeLabel(filteredDiscs.Count, currentPage);
 
     <div class="modal-backdrop-overlay" @onclick="Close">
-        <div class="zzz-modal-window storage-modal-window" data-watermark="INVENTORY" @onclick:stopPropagation="true">
+        <div class="zzz-modal-window storage-modal-window" data-watermark="STORAGE" @onclick:stopPropagation="true">
             <!-- Modal Header -->
             <div class="zzz-modal-header flex items-center justify-between">
                 <div class="zzz-modal-title-group flex items-center">
@@ -37,9 +37,7 @@
                     <span class="zzz-modal-title">Drive Disc Storage</span>
                     <span class="zzz-count-pill">@filteredDiscs.Count / @Sim.State.Inventory.Count</span>
                 </div>
-                <button type="button" class="zzz-close-btn" @onclick="Close" title="Close">
-                    <img src="assets/IconCancel.png" alt="Close" />
-                </button>
+                <CloseButton OnClick="Close" />
             </div>
 
             <!-- Filter & Action Toolbar -->
