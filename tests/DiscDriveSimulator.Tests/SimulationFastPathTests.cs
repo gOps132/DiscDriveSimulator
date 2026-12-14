@@ -634,4 +634,22 @@ public class SimulationFastPathTests
         Assert.True(result.CountFor(DismantleReason.BelowMinRollValue) > 0,
             "Expected below-min-RV dismantles.");
     }
+
+    // Lives here because this class is the one that changes MaxInventoryDiscs, and tests in one
+    // class never run in parallel.
+    [Fact]
+    public void Tune_DismantlesAtTheInventoryCapWithoutEvicting()
+    {
+        var sim = new SimulationService(new DiscGenerator(3));
+        sim.State.Inventory.AddRange(Enumerable.Range(0, SimulationConfig.MaxInventoryDiscs).Select(_ => new Disc()));
+        var held = sim.State.Inventory.ToList();
+        sim.State.MinCleanupRv = 0;
+        sim.State.HiFiMasterCopies = 30;
+
+        var result = sim.Tune(null, 10);
+
+        Assert.Equal(held, sim.State.Inventory);
+        Assert.Equal(10, result.CountFor(DismantleReason.InventoryFull));
+        Assert.Equal(10, sim.State.HiFiMasterCopies);
+    }
 }

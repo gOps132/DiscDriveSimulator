@@ -100,12 +100,41 @@
             </div>
         </div>
     </section>
+
+    <aside class="sim-panel bardic-filter" aria-label="Filter and RV">
+        <div class="sim-block">
+            <label class="sim-toggle">
+                <input type="checkbox" checked="@Sim.State.AutoDismantleOnCraft" @onchange="OnAutoDismantleChanged" />
+                <span>Auto Dismantle</span>
+            </label>
+            <p class="sim-label">Tuned discs below Min RV are dismantled for a +1 Master Copy refund each.</p>
+        </div>
+
+        <div class="sim-block">
+            <div class="sim-heading">Substats Priority &amp; RV</div>
+            <SubstatFilterPanel Partition="partition" />
+        </div>
+
+        <div class="sim-block">
+            @if (LastTune != null)
+            {
+                <div class="sim-label sim-label--accent">
+                    Last tune: @LastTune.KeptDiscs.Count kept · @LastTune.DismantledCount dismantled
+                </div>
+            }
+            <dl class="counters counters--pair">
+                <div><dt>Crafted</dt><dd>@Sim.State.TotalDiscsCrafted</dd></div>
+                <div><dt>Dismantled</dt><dd>@Sim.State.TotalDiscsDismantled</dd></div>
+            </dl>
+        </div>
+    </aside>
 </div>
 
 @code {
     [Parameter] public EventCallback OnOpenTrackSettings { get; set; }
     [Parameter] public EventCallback OnOpenStorage { get; set; }
-    [Parameter] public EventCallback<List<Disc>> OnDiscsTuned { get; set; }
+    [Parameter] public EventCallback<SimulationRunResult> OnDiscsTuned { get; set; }
+    [Parameter] public SimulationRunResult? LastTune { get; set; }
 
     private static readonly int[] TuneCounts = { 1, 10 };
 
@@ -125,20 +154,18 @@
 
     private async Task TunePartition(int count)
     {
-        if (Sim.State.HiFiMasterCopies < TuneCost(count)) return;
+        var result = Sim.Tune(Sim.State.SelectedCraftPartition, count, Sim.State.SelectedCraftSet);
+        if (result.Runs == 0) return;
 
-        var crafted = new List<Disc>();
-        for (int i = 0; i < count; i++)
-        {
-            var disc = Sim.CraftSingle(Sim.State.SelectedCraftPartition, Sim.State.SelectedCraftSet);
-            if (disc != null) crafted.Add(disc);
-        }
+        await Storage.SaveStateAsync(Sim.State);
+        await OnDiscsTuned.InvokeAsync(result);
+    }
 
-        if (crafted.Count > 0)
-        {
-            await Storage.SaveStateAsync(Sim.State);
-            await OnDiscsTuned.InvokeAsync(crafted);
-        }
+    private async Task OnAutoDismantleChanged(ChangeEventArgs e)
+    {
+        Sim.State.AutoDismantleOnCraft = (bool)(e.Value ?? false);
+        Sim.NotifyStateChanged();
+        await Storage.SaveStateAsync(Sim.State);
     }
 
     public void Dispose() => Sim.OnChange -= HandleSimStateChanged;

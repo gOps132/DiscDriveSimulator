@@ -56,9 +56,13 @@ public class SimulationState
         }
     }
 
-    public List<StatType> GetActivePrioritizedSubstats()
+    public List<StatType> GetActivePrioritizedSubstats() => GetEditablePriorities(TargetCleanupPartition);
+
+    // The stored list for a slot (null = All Slots), without the All Slots fallback, so an
+    // editor changes exactly the list it shows.
+    public List<StatType> GetEditablePriorities(int? partition)
     {
-        int key = TargetCleanupPartition ?? 0;
+        int key = partition ?? 0;
         if (!PartitionPrioritizedSubstats.TryGetValue(key, out var list) || list == null)
         {
             list = new() { StatType.CritRate, StatType.CritDmg, StatType.ATKPercent };
@@ -118,7 +122,11 @@ public class SimulationState
             p3?.RemoveAll(s => s == StatType.DEF);
     }
 
+    // Shared by Routine Cleanup and Bardic Needle.
     public int MinCleanupRv { get; set; } = 2;
+
+    // Whether a tuned disc below MinCleanupRv is dismantled as it is crafted.
+    public bool AutoDismantleOnCraft { get; set; } = true;
 
     // Automation Settings
     // Whether the simulation auto-dismantles drops that miss the current RV threshold.
@@ -178,6 +186,7 @@ public class SimulationState
             [6] = new() { StatType.CritRate, StatType.CritDmg, StatType.ATKPercent }
         };
         MinCleanupRv = 2;
+        AutoDismantleOnCraft = true;
         FilterPartition = null;
         FilterSet = null;
         FilterMainStat = null;
@@ -260,6 +269,7 @@ public class SimulationRunResult
         DismantleReason.BelowMinRollValue => "Below min roll value",
         DismantleReason.InventoryFullAllLocked => "Inventory full (all retained discs locked)",
         DismantleReason.EvictedForCap => "Evicted to make room",
+        DismantleReason.InventoryFull => "Inventory full",
         _ => "Unknown"
     };
 

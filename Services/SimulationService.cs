@@ -439,19 +439,63 @@ public class SimulationService : ISimulationService
         return DismantleDiscs(nonMatching);
     }
 
+    // TargetCleanupPartition is deliberately ignored: the platter already chose the partition.
+    public SimulationRunResult Tune(int? partition, int count, DiscSet? set = null)
+    {
+        int cost = SimulationConfig.CraftCost(partition);
+        if (count <= 0 || State.HiFiMasterCopies < (long)count * cost) return new SimulationRunResult();
+
+        var priorities = State.GetPrioritizedSubstatsForPartition(partition).ToHashSet();
+        var result = new SimulationRunResult { Runs = count, TotalDrops = count };
+
+        for (int i = 0; i < count; i++)
+        {
+            var disc = Craft(partition, set, cost);
+            result.DropCountsByPartition[disc.Partition]++;
+            int rv = disc.GetRollValue(priorities);
+
+            if (State.AutoDismantleOnCraft)
+            {
+                if (rv < State.MinCleanupRv)
+                {
+                    CountDismantle(result, DismantleReason.BelowMinRollValue);
+                    continue;
+                }
+                if (State.Inventory.Count >= SimulationConfig.MaxInventoryDiscs)
+                {
+                    CountDismantle(result, DismantleReason.InventoryFull);
+                    continue;
+                }
+            }
+
+            State.Inventory.Add(disc);
+            result.KeptDiscs.Add(disc);
+            result.GeneratedDiscs.Add(disc);
+            result.DropRecords.Add(new CleanupDropRecord { Disc = disc, IsKept = true, RollValue = rv });
+        }
+
+        NotifyStateChanged();
+        return result;
+    }
+
     public Disc? CraftSingle(int? partition = null, DiscSet? set = null)
     {
         int cost = SimulationConfig.CraftCost(partition);
         if (State.HiFiMasterCopies < cost) return null;
 
-        State.HiFiMasterCopies -= cost;
-        State.TotalDiscsCrafted++;
-
-        var disc = _generator.GenerateDisc(partition, set, isCrafted: true);
+        var disc = Craft(partition, set, cost);
         State.Inventory.Add(disc);
 
         NotifyStateChanged();
         return disc;
+    }
+
+    // Pays for and rolls one disc. The caller decides whether it enters the inventory.
+    private Disc Craft(int? partition, DiscSet? set, int cost)
+    {
+        State.HiFiMasterCopies -= cost;
+        State.TotalDiscsCrafted++;
+        return _generator.GenerateDisc(partition, set, isCrafted: true);
     }
 
     public int CraftMultiple(int? partition, int count, DiscSet? set = null)

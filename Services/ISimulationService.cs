@@ -17,6 +17,9 @@ public interface ISimulationService
     bool DismantleDisc(Disc disc);
     int DismantleDiscs(IEnumerable<Disc> discs);
     int DismantleNonMatching();
+    // Tunes count discs, applying the auto-dismantle filter when it is on. Does nothing
+    // (Runs == 0) unless the whole batch is affordable up front.
+    SimulationRunResult Tune(int? partition, int count, DiscSet? set = null);
     Disc? CraftSingle(int? partition = null, DiscSet? set = null);
     int CraftMultiple(int? partition, int count, DiscSet? set = null);
     int CraftMax(int? partition, DiscSet? set = null);

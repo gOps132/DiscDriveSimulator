@@ -1,13 +1,17 @@
-/* Bardic Needle view: dock buttons, partition and set cards, hexagonal platter. */
+/* Bardic Needle view: dock buttons, partition and set cards, hexagonal platter, filter sidebar. */
 .bardic-view {
     flex: 1;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 15rem minmax(0, 34rem);
-    grid-template-areas: "dock info platter";
+    grid-template-columns: minmax(5rem, 1fr) 15rem minmax(0, 34rem) 22rem;
+    grid-template-areas: "dock info platter filter";
     gap: 0.9rem;
     width: 100%;
     max-width: 1500px;
     margin: 0 auto;
+}
+
+.bardic-filter {
+    grid-area: filter;
 }
 
 .bardic-dock {
@@ -328,21 +332,28 @@
     cursor: not-allowed;
 }
 
+@media (max-width: 1180px) {
+    .bardic-view {
+        grid-template-columns: 15rem minmax(0, 1fr) 20rem;
+        grid-template-areas: "info platter filter" "dock dock dock";
+    }
+
+    .bardic-dock {
+        flex-direction: row;
+        justify-content: center;
+    }
+}
+
 @media (max-width: 1000px) {
     .bardic-view {
         grid-template-columns: minmax(0, 1fr);
-        grid-template-areas: "platter" "info" "dock";
+        grid-template-areas: "platter" "filter" "info" "dock";
         max-width: 34rem;
     }
 
     .bardic-info {
         display: grid;
         grid-template-columns: 1fr 1fr;
-    }
-
-    .bardic-dock {
-        flex-direction: row;
-        justify-content: center;
     }
 }
 

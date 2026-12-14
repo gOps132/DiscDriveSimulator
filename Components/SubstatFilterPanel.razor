@@ -1,0 +1,107 @@
+@implements IDisposable
+@using DiscDriveSimulator.Models
+@using DiscDriveSimulator.Services
+@inject ISimulationService Sim
+@inject StorageService Storage
+
+@* Ranked priorities and Min RV, shared by Routine Cleanup and Bardic Needle. Renders no
+   wrapper so the parent .sim-block spaces the rows. *@
+@{
+    var priorities = Sim.State.GetEditablePriorities(Partition);
+    var available = SimulationConfig.GetValidSubstatPool(Partition).Where(s => !priorities.Contains(s)).ToList();
+}
+
+<div class="flex items-center justify-between gap-2">
+    <span class="sim-label">Ranked Priorities @(Partition is int slot ? $"(Slot {slot})" : "(All Slots)")</span>
+    @if (priorities.Count > 0)
+    {
+        <button type="button" class="btn-link" @onclick="Clear">Clear</button>
+    }
+</div>
+<div class="flex flex-wrap gap-1">
+    @for (int i = 0; i < priorities.Count; i++)
+    {
+        var idx = i;
+        <span class="ranked-chip">
+            <span class="rank-badge">#@(idx + 1)</span>
+            @Disc.FormatStatName(priorities[idx])
+            <button type="button" class="rank-remove-btn" title="Remove" @onclick="() => Remove(idx)">×</button>
+        </span>
+    }
+</div>
+@if (priorities.Count == 0)
+{
+    <p class="sim-label">
+        @(Sim.State.GetPrioritizedSubstatsForPartition(Partition).Count > 0
+            ? "Nothing ranked for this slot, so the All Slots list applies."
+            : "Nothing ranked, so every disc scores RV 0.")
+    </p>
+}
+@if (available.Count > 0)
+{
+    <div class="flex flex-wrap items-center gap-1">
+        <span class="sim-label">+ Add:</span>
+        @foreach (var s in available)
+        {
+            <button type="button" class="btn-pool-stat" @onclick="() => Add(s)">@Disc.FormatStatName(s)</button>
+        }
+    </div>
+}
+
+<div class="flex items-center justify-between gap-2">
+    <span class="sim-label">Min Roll Value (RV)</span>
+    <div class="rv-stepper">
+        <button type="button" class="btn-rv-step" aria-label="Lower minimum RV" disabled="@(Sim.State.MinCleanupRv <= MinRv)" @onclick="() => StepMinRv(-1)">−</button>
+        <span>@Sim.State.MinCleanupRv Rolls</span>
+        <button type="button" class="btn-rv-step" aria-label="Raise minimum RV" disabled="@(Sim.State.MinCleanupRv >= MaxRv)" @onclick="() => StepMinRv(1)">+</button>
+    </div>
+</div>
+
+@code {
+    // Slot whose list is edited; null = All Slots.
+    [Parameter] public int? Partition { get; set; }
+
+    private const int MinRv = 1;
+    private const int MaxRv = 5;
+
+    // Blazor skips re-rendering a child whose only parameter stays null, so the panel watches
+    // for the other view's edits itself.
+    protected override void OnInitialized() => Sim.OnChange += StateHasChanged;
+
+    public void Dispose() => Sim.OnChange -= StateHasChanged;
+
+    private Task Add(StatType stat)
+    {
+        var priorities = Sim.State.GetEditablePriorities(Partition);
+        if (priorities.Contains(stat)) return Task.CompletedTask;
+        priorities.Add(stat);
+        return Commit();
+    }
+
+    private Task Remove(int index)
+    {
+        var priorities = Sim.State.GetEditablePriorities(Partition);
+        if (index < 0 || index >= priorities.Count) return Task.CompletedTask;
+        priorities.RemoveAt(index);
+        return Commit();
+    }
+
+    private Task Clear()
+    {
+        Sim.State.GetEditablePriorities(Partition).Clear();
+        return Commit();
+    }
+
+    private Task StepMinRv(int step)
+    {
+        Sim.State.MinCleanupRv = Math.Clamp(Sim.State.MinCleanupRv + step, MinRv, MaxRv);
+        return Commit();
+    }
+
+    // Both views stay mounted, so the other one has to be told.
+    private Task Commit()
+    {
+        Sim.NotifyStateChanged();
+        return Storage.SaveStateAsync(Sim.State);
+    }
+}

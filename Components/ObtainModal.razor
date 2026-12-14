@@ -24,9 +24,8 @@
                     <div class="zzz-modal-title">Obtain</div>
                     @if (RunSummary != null && (RunSummary.TotalDrops > 0 || RunSummary.DropRecords.Count > 0 || RunSummary.GeneratedDiscs.Count > 0))
                     {
-                        var keptCount = RunSummary.KeptDiscs.Count > 0 ? RunSummary.KeptDiscs.Count : RunSummary.DropRecords.Count(r => r.IsKept);
-                        if (keptCount == 0 && RunSummary.DropRecords.Count == 0) { keptCount = Discs.Count; }
-                        var dismantledCount = RunSummary.DismantledCount > 0 ? RunSummary.DismantledCount : RunSummary.DropRecords.Count(r => !r.IsKept);
+                        var keptCount = Discs.Count;
+                        var dismantledCount = RunSummary.DismantledCount;
                         <div class="zzz-modal-counts-sub">
                             <span class="count-kept">@keptCount Kept</span>
                             @if (dismantledCount > 0)
@@ -45,6 +44,13 @@
                 <!-- Left 6-Column Disc Grid Section -->
                 <div class="obtain-left-section flex min-h-0 flex-col overflow-hidden">
                     <div class="obtain-subtitle">Use @(RunSummary?.Runs ?? 1) times to obtain:</div>
+                    @if (Discs.Count == 0 && RunSummary?.DismantledCount > 0)
+                    {
+                        <p class="obtain-empty" role="status">
+                            Nothing kept. @RunSummary.DismantledCount dismantled,
+                            +@RunSummary.DismantledCount Hi-Fi Master Copies refunded.
+                        </p>
+                    }
                     <div class="obtain-disc-grid grid content-start overflow-x-hidden overflow-y-auto">
                         @foreach (var disc in pageDiscs)
                         {
@@ -73,7 +79,7 @@
                     var inspectedRecord = RunSummary?.DropRecords.FirstOrDefault(r => r.Disc != null && r.Disc.Id == inspectedDisc?.Id);
                     var modalDiscIsDismantled = inspectedRecord != null && !inspectedRecord.IsKept;
                     var discPriorities = inspectedDisc != null
-                        ? Sim.State.GetPrioritizedSubstatsForPartition(inspectedDisc.Partition)
+                        ? Priorities ?? Sim.State.GetPrioritizedSubstatsForPartition(inspectedDisc.Partition)
                         : null;
                     var statusMsg = inspectedRecord != null
                         ? (modalDiscIsDismantled ? $"Auto-Dismantled: {inspectedRecord.DismantleReason}" : "Kept in Inventory")
@@ -96,6 +102,8 @@
     [Parameter] public string Source { get; set; } = "ROUTINE";
     [Parameter] public List<Disc> Discs { get; set; } = new();
     [Parameter] public SimulationRunResult? RunSummary { get; set; }
+    // The list the discs were scored with, when it is not each disc's own slot list.
+    [Parameter] public List<StatType>? Priorities { get; set; }
 
     private Disc? inspectedDisc;
     private int currentPage = 1;
