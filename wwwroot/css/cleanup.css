@@ -1,53 +1,12 @@
 /* Routine Cleanup view: stage panel, carousel, simulator sidebar and footer bar. */
 .cleanup-view {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 0.9rem;
-    width: 100%;
-    max-width: 1500px;
-    margin: 0 auto;
-}
-
-.cleanup-columns {
-    flex: 1;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 22rem;
-    gap: 0.9rem;
-    align-items: stretch;
-}
-
-.stage-panel,
-.sim-panel {
-    min-width: 0;
-    border-radius: 1.5rem;
-    background: var(--taste-dots), var(--taste-panel);
-    box-shadow: var(--taste-rim), 0 16px 36px rgba(0, 0, 0, 0.65);
+    grid-template-rows: minmax(0, 1fr) auto;
 }
 
 .stage-panel {
-    position: relative;
-    isolation: isolate;
     display: flex;
     flex-direction: column;
     gap: 0.85rem;
-    padding: 1rem;
-    overflow: hidden;
-}
-
-.stage-panel::before {
-    content: "DISC DRIVE";
-    position: absolute;
-    z-index: -1;
-    top: 30%;
-    left: -2%;
-    font-size: 11rem;
-    font-weight: 800;
-    line-height: 1;
-    white-space: nowrap;
-    color: rgba(255, 255, 255, 0.028);
-    transform: rotate(-10deg);
-    pointer-events: none;
 }
 
 .stage-feature {
@@ -183,20 +142,40 @@
     text-shadow: 0 0 3px #000, 0 2px 0 #000;
 }
 
-.intel-row,
-.intel-box {
+.intel-box,
+.drop-odds > div {
     background: var(--taste-well);
     border-radius: 1rem;
     padding: 0.55rem 0.9rem;
 }
 
-.intel-row {
+.drop-odds {
     display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.85rem;
+    font-weight: 800;
+}
+
+.drop-odds > div {
+    display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: 0.75rem;
-    font-size: 0.9rem;
-    font-weight: 800;
+    gap: 0.25rem 0.75rem;
+}
+
+.drop-odds dt {
+    color: var(--taste-ink-soft);
+}
+
+.drop-odds dd {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    min-width: 0;
+    margin-left: auto;
+    text-align: right;
 }
 
 .intel-label {
@@ -260,24 +239,6 @@
     height: 76%;
     object-fit: contain;
 }
-
-.reward-note {
-    flex: 1 1 10rem;
-    min-width: 0;
-    font-size: 0.73rem;
-    color: #8b8f99;
-}
-
-.attribute::before {
-    content: "✦ ";
-}
-
-.attribute--ether { color: #c58cff; }
-.attribute--ice { color: #7fd8ff; }
-.attribute--physical { color: #f2c94c; }
-.attribute--electric { color: #5aa9ff; }
-.attribute--fire { color: #ff7a45; }
-.attribute--wind { color: #6fe3a1; }
 
 /* Stage carousel */
 .stage-carousel {
@@ -443,6 +404,19 @@
     accent-color: var(--taste-accent);
 }
 
+/* The always-on marker sits where a checkbox would. */
+.sim-toggle--locked {
+    cursor: default;
+}
+
+.auto-dismantle-slot {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+}
+
 .btn-preset,
 .target-part-pill,
 .btn-pool-stat {
@@ -587,26 +561,12 @@
     position: relative;
     display: flex;
     flex-wrap: wrap;
-    justify-content: space-between;
+    justify-content: flex-end;
     align-items: center;
     gap: 0.75rem;
     padding: 0.7rem 0.85rem;
     background: var(--taste-ground);
     border-radius: 1rem;
-}
-
-.auto-dismantle-pill {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    padding: 0.3rem 1.2rem 0.3rem 0.7rem;
-    border: 3px solid #333;
-    border-radius: 999px;
-    background: var(--taste-dots), var(--taste-well);
-    font-weight: 800;
-    font-style: italic;
-    text-align: center;
-    line-height: 1.05;
 }
 
 .auto-dismantle-dot {
@@ -664,7 +624,6 @@
 }
 
 @media (max-width: 1100px) {
-    .cleanup-columns,
     .stage-feature {
         grid-template-columns: minmax(0, 1fr);
     }
@@ -711,10 +670,6 @@
         z-index: 20;
         padding: 0.45rem;
         box-shadow: var(--taste-rim), 0 -8px 20px rgba(0, 0, 0, 0.6);
-    }
-
-    .auto-dismantle-pill {
-        display: none;
     }
 
     .cleanup-actions,

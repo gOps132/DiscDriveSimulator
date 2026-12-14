@@ -6,13 +6,6 @@
 @inject StorageService Storage
 
 <header class="top-bar">
-    @if (ActiveView == AppView.BardicNeedle)
-    {
-        <button type="button" class="back-btn" title="Back to Routine Cleanup" aria-label="Back to Routine Cleanup"
-                @onclick="() => ActiveViewChanged.InvokeAsync(AppView.RoutineCleanup)">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4 10l5 5M4 10h11a5 5 0 0 1 0 10h-3" /></svg>
-        </button>
-    }
     <nav class="mode-switch" aria-label="View">
         <button type="button" class="mode-tab @(ActiveView == AppView.RoutineCleanup ? "active" : "")"
                 aria-current="@(ActiveView == AppView.RoutineCleanup ? "page" : null)"
@@ -23,14 +16,11 @@
     </nav>
 
     <div class="top-bar-tools">
-        <button type="button" class="top-tool" title="View All Stored Discs" @onclick="HandleOpenStorage">
+        <button type="button" class="header-icon-btn" title="View All Stored Discs" aria-label="Storage" @onclick="HandleOpenStorage">
             <img src="assets/Icon_Storage.webp" alt="" />
-            <span>Storage</span>
-            <span class="storage-badge">@Sim.State.Inventory.Count</span>
         </button>
-        <button type="button" class="top-tool" title="Reset and restore initial state" @onclick="HandleReset">
+        <button type="button" class="header-icon-btn" title="Reset and restore initial state" aria-label="Reset" @onclick="HandleReset">
             <img src="assets/IconLoadingBig.png" alt="" />
-            <span>Reset</span>
         </button>
     </div>
 

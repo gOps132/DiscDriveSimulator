@@ -1,69 +1,9 @@
-/* Bardic Needle view: dock buttons, partition and set cards, hexagonal platter, filter sidebar. */
-.bardic-view {
-    flex: 1;
+/* Bardic Needle view: partition and set cards and the hexagonal platter, framed beside the sidebar. */
+.bardic-stage {
     display: grid;
-    grid-template-columns: minmax(5rem, 1fr) 15rem minmax(0, 34rem) 22rem;
-    grid-template-areas: "dock info platter filter";
+    grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
+    grid-template-areas: "info platter";
     gap: 0.9rem;
-    width: 100%;
-    max-width: 1500px;
-    margin: 0 auto;
-}
-
-.bardic-filter {
-    grid-area: filter;
-}
-
-.bardic-dock {
-    grid-area: dock;
-    align-self: end;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1rem;
-}
-
-.dock-btn {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    background: none;
-    border: 0;
-    cursor: pointer;
-}
-
-.dock-btn-circle {
-    display: grid;
-    place-items: center;
-    width: 4.2rem;
-    height: 4.2rem;
-    border: 3px solid #333;
-    border-radius: 50%;
-    background: var(--taste-dots), var(--taste-well);
-    box-shadow: 0 0 0 3px #000;
-}
-
-.dock-btn:hover .dock-btn-circle {
-    border-color: var(--taste-accent);
-}
-
-.dock-btn-circle svg {
-    width: 2.9rem;
-    height: 2.9rem;
-    padding: 0.35rem;
-    border-radius: 50%;
-    background: #0998cd;
-    fill: #fff;
-}
-
-.dock-btn-label {
-    margin-top: -0.5rem;
-    padding: 0 0.7rem;
-    border-radius: 999px;
-    background: var(--taste-ground);
-    font-size: 0.85rem;
-    font-weight: 800;
-    font-style: italic;
 }
 
 .bardic-info {
@@ -179,10 +119,6 @@
     flex-direction: column;
     gap: 0.75rem;
     min-width: 0;
-    padding: 0.75rem;
-    border-radius: 1.5rem;
-    background: var(--taste-dots), var(--taste-panel);
-    box-shadow: var(--taste-rim), 0 16px 36px rgba(0, 0, 0, 0.65);
 }
 
 .platter-header {
@@ -228,7 +164,7 @@
 .platter {
     position: relative;
     width: 100%;
-    max-width: 29rem;
+    max-width: 34rem;
     aspect-ratio: 870 / 778;
     margin: auto;
     container-type: inline-size;
@@ -480,12 +416,16 @@
 
 .platter-notice {
     margin-bottom: 0.4rem;
+    text-align: center;
     font-weight: 800;
     color: #9a9ea8;
     line-height: 1.2;
 }
 
 .tune-row {
+    width: 100%;
+    max-width: 34rem;
+    margin: 0 auto;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0.6rem;
@@ -532,12 +472,6 @@
     font-style: italic;
 }
 
-.tune-label sub {
-    margin-left: 0.15rem;
-    font-size: 0.7em;
-    line-height: 0;
-}
-
 .btn-tune:active:not(:disabled) {
     transform: scale(0.98);
 }
@@ -551,23 +485,11 @@
     cursor: not-allowed;
 }
 
-@media (max-width: 1180px) {
-    .bardic-view {
-        grid-template-columns: 15rem minmax(0, 1fr) 20rem;
-        grid-template-areas: "info platter filter" "dock dock dock";
-    }
-
-    .bardic-dock {
-        flex-direction: row;
-        justify-content: center;
-    }
-}
-
-@media (max-width: 1000px) {
-    .bardic-view {
+/* Too narrow for cards beside the platter: the platter leads, the cards pair up under it. */
+@media (max-width: 760px) {
+    .bardic-stage {
         grid-template-columns: minmax(0, 1fr);
-        grid-template-areas: "platter" "filter" "info" "dock";
-        max-width: 34rem;
+        grid-template-areas: "platter" "info";
     }
 
     .bardic-info {
@@ -577,6 +499,10 @@
 }
 
 @media (max-width: 640px) {
+    .bardic-stage {
+        padding: 0.65rem;
+    }
+
     .platter-header p {
         font-size: 0.8rem;
     }

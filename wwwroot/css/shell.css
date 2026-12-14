@@ -1,4 +1,9 @@
 /* Screen shell, top bar and the controls shared by both views. */
+/* A scrollbar appearing on one view must not move the top bar. */
+html {
+    scrollbar-gutter: stable;
+}
+
 .app-screen {
     min-height: 100vh;
     display: flex;
@@ -75,8 +80,7 @@
     background: var(--taste-ground);
 }
 
-/* Red back and close lozenges. */
-.back-btn,
+/* Red close lozenge. */
 .zzz-close-btn {
     display: grid;
     place-items: center;
@@ -85,39 +89,26 @@
     height: 2.6rem;
     border: 0;
     border-radius: 1.3rem 0.75rem 1.4rem 1.3rem;
+    background: var(--taste-danger);
+    box-shadow: inset 0 0 0 2px #000, inset 0 0 0 4px #e5431f, 0 0 0 3px #1d1d1d;
     cursor: pointer;
     transition: filter 0.12s ease, transform 0.12s ease;
 }
 
-.back-btn {
-    background: var(--taste-ground);
-    box-shadow: inset 0 0 0 3px var(--taste-danger), 0 0 0 3px #1d1d1d;
-}
-
-.zzz-close-btn {
-    background: var(--taste-danger);
-    box-shadow: inset 0 0 0 2px #000, inset 0 0 0 4px #e5431f, 0 0 0 3px #1d1d1d;
-}
-
-.back-btn svg,
 .zzz-close-btn svg {
     width: 1.6rem;
     height: 1.6rem;
     fill: none;
+    stroke: #0a0a0a;
     stroke-width: 4.5;
     stroke-linecap: round;
     stroke-linejoin: round;
 }
 
-.back-btn svg { stroke: var(--taste-danger); }
-.zzz-close-btn svg { stroke: #0a0a0a; }
-
-.back-btn:hover,
 .zzz-close-btn:hover {
     filter: brightness(1.2);
 }
 
-.back-btn:active,
 .zzz-close-btn:active {
     transform: scale(0.95);
 }
@@ -154,38 +145,32 @@
     gap: 0.5rem;
 }
 
-.top-tool {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    height: 2.5rem;
-    padding: 0 0.85rem;
-    background: var(--taste-well);
-    border: 3px solid #2b2b2b;
-    border-radius: 999px;
-    font-size: 0.82rem;
-    font-weight: 800;
+.header-icon-btn {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.75rem;
+    height: 2.75rem;
+    background: var(--taste-dots), var(--taste-well);
+    border: 3px solid #333;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px #000;
     cursor: pointer;
+    transition: border-color 0.12s var(--taste-ease), transform 0.12s var(--taste-ease);
 }
 
-.top-tool:hover {
+.header-icon-btn:hover {
     border-color: var(--taste-accent);
 }
 
-.top-tool img {
-    width: 1.35rem;
-    height: 1.35rem;
-    object-fit: contain;
+.header-icon-btn:active {
+    transform: scale(0.95);
 }
 
-.storage-badge {
-    min-width: 1.5rem;
-    padding: 0 0.35rem;
-    border-radius: 999px;
-    background: #f2a900;
-    color: #111;
-    font-size: 0.69rem;
-    text-align: center;
+.header-icon-btn img {
+    width: 1.5rem;
+    height: 1.5rem;
+    object-fit: contain;
 }
 
 /* Currency counters */
@@ -276,6 +261,63 @@
 .app-screen .currency-add:hover {
     background: var(--taste-accent);
     color: #111;
+}
+
+/* Both views share one frame: content on the left, the simulator sidebar on the right. */
+.split-view {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    gap: 0.9rem;
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+}
+
+.split-view > .sim-panel {
+    grid-column: 2;
+    grid-row: 1 / -1;
+}
+
+.view-panel,
+.sim-panel {
+    min-width: 0;
+    border-radius: 1.5rem;
+    background: var(--taste-dots), var(--taste-panel);
+    box-shadow: var(--taste-rim), 0 16px 36px rgba(0, 0, 0, 0.65);
+}
+
+.view-panel {
+    position: relative;
+    isolation: isolate;
+    padding: 1rem;
+    overflow: hidden;
+}
+
+.view-panel::before {
+    content: "DISC DRIVE";
+    position: absolute;
+    z-index: -1;
+    top: 30%;
+    left: -2%;
+    font-size: 11rem;
+    font-weight: 800;
+    line-height: 1;
+    white-space: nowrap;
+    color: rgba(255, 255, 255, 0.028);
+    transform: rotate(-10deg);
+    pointer-events: none;
+}
+
+@media (max-width: 1100px) {
+    .split-view {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .split-view > .sim-panel {
+        grid-column: auto;
+        grid-row: auto;
+    }
 }
 
 /* The black ZZZ pill button, used in views and modals. */
@@ -376,18 +418,13 @@
         padding: 0.65rem;
     }
 
-    .mode-switch,
-    .top-bar-tools {
-        width: 100%;
+    .top-bar {
+        gap: 0.5rem;
     }
 
-    .back-btn {
-        width: 3.2rem;
-    }
-
-    .back-btn + .mode-switch {
+    .mode-switch {
         flex: 1;
-        width: auto;
+        min-width: 0;
     }
 
     .mode-tab {
@@ -395,9 +432,8 @@
         padding: 0.4rem 0.25rem;
     }
 
-    .top-tool {
-        flex: 1;
-        justify-content: center;
+    .top-bar-tools {
+        gap: 0.4rem;
     }
 
     .currencies {
