@@ -21,7 +21,10 @@ public enum DismantleReason
     InventoryFullAllLocked,
 
     // A disc was evicted to make room for a better one. Counts as currency spent.
-    EvictedForCap
+    EvictedForCap,
+
+    // A tuned disc had no room. Tuning never evicts a retained disc.
+    InventoryFull
 }
 
 public static class SimulationConfig
@@ -41,7 +44,7 @@ public static class SimulationConfig
         partition.HasValue ? MasterCopiesPerTargetedCraft : MasterCopiesPerRandomCraft;
 
     // One counter per DismantleReason, indexed directly in the hot loop.
-    public const int DismantleReasonCount = 5;
+    public const int DismantleReasonCount = 6;
 
     // Substat counts a fresh disc can roll. DiscGenerator picks uniformly from these.
     public static readonly int[] SubstatCountOptions = { 3, 4 };

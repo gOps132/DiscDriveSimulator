@@ -23,7 +23,8 @@
         <BardicNeedleView @ref="bardicRef"
                           OnOpenTrackSettings="() => showTrackSettings = true"
                           OnOpenStorage="OpenStorageModal"
-                          OnDiscsTuned="HandleDiscsTuned" />
+                          OnDiscsTuned="HandleDiscsTuned"
+                          LastTune="lastTuneSummary" />
     </div>
 
     <footer class="app-footer">
@@ -39,7 +40,8 @@
 <ObtainModal IsOpen="showObtainModal"
              Source="@obtainModalSource"
              Discs="modalDiscs"
-             RunSummary="@(obtainModalSource == "ROUTINE" ? lastRunSummary : null)"
+             RunSummary="@(obtainModalSource == "ROUTINE" ? lastRunSummary : lastTuneSummary)"
+             Priorities="@(obtainModalSource == "TUNING" ? Sim.State.GetPrioritizedSubstatsForPartition(Sim.State.SelectedCraftPartition) : null)"
              OnClose="CloseObtainModal" />
 
 <StorageModal IsOpen="showStorageModal" OnClose="CloseStorageModal" />
@@ -63,6 +65,7 @@
     private bool showStorageModal = false;
     private List<Disc> modalDiscs = new();
     private SimulationRunResult? lastRunSummary;
+    private SimulationRunResult? lastTuneSummary;
 
     private void HandleRoutineCleanupCompleted(SimulationRunResult result)
     {
@@ -106,12 +109,13 @@
         }
     }
 
-    private async Task HandleDiscsTuned(List<Disc> discs)
+    // The view saved already.
+    private void HandleDiscsTuned(SimulationRunResult result)
     {
-        modalDiscs = discs;
+        lastTuneSummary = result;
+        modalDiscs = result.KeptDiscs;
         obtainModalSource = "TUNING";
         showObtainModal = true;
-        await SaveState();
     }
 
 
@@ -180,6 +184,7 @@
         Sim.State.SelectedCraftSet = DiscSet.SwingJazz;
         Sim.State.SelectedCleanupStageId = RoutineCleanupStage.DefaultId;
         lastRunSummary = null;
+        lastTuneSummary = null;
         showObtainModal = false;
         showStorageModal = false;
         Sim.NotifyStateChanged();

@@ -16,7 +16,7 @@ Simulate ZZZ drive disc drops and bardic needle for ZZZ.
 ### Features
 
 * **Routine Cleanup Simulator**: Pick a stage from the newest-first carousel, run cleanups from Battery Charge or Ether Batteries (auto combat), and tune substat priority, Min Roll Value (RV) and auto-dismantling.
-* **Bardic Needle Tuning Station**: Craft partition-targeted (1–6) or random S-Rank drive discs, with Track Settings showing each set's 2-piece and 4-piece effects.
+* **Bardic Needle Tuning Station**: Craft partition-targeted (1–6) or random S-Rank drive discs, with Track Settings showing each set's 2-piece and 4-piece effects. Auto Dismantle (on by default) refunds a Master Copy for every tuned disc below Min RV, using the same substat priority and Min RV as Routine Cleanup.
 * **Drive Disc Storage**: Filter, sort by Crit Value (CV) or Roll Value (RV), lock favorites, and batch dismantle unwanted drops for Hi-Fi Master Copies.
 
 ---

@@ -47,6 +47,17 @@
     align-content: start;
 }
 
+.obtain-empty {
+    margin-bottom: 0.85rem;
+    padding: 1rem;
+    border: 2px dashed #34363d;
+    border-radius: 1rem;
+    color: #c4c7cf;
+    font-size: 1.05rem;
+    font-weight: 800;
+    text-align: center;
+}
+
 .s-rank-disc-card {
     display: flex;
     flex-direction: column;

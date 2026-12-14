@@ -6,9 +6,6 @@
 @{
     var stage = GetCurrentStage();
     var availableRuns = Sim.State.BatteryCharge / SimulationConfig.BatteryPerRun;
-    var activePriorities = Sim.State.GetActivePrioritizedSubstats();
-    var availableStats = SimulationConfig.GetValidSubstatPool(Sim.State.TargetCleanupPartition)
-        .Where(s => !activePriorities.Contains(s)).ToList();
 }
 
 <div class="cleanup-view">
@@ -77,7 +74,7 @@
 
         <aside class="sim-panel" aria-label="Simulator controls">
             <div class="sim-block">
-                <label class="coffee-toggle">
+                <label class="sim-toggle">
                     <input type="checkbox" checked="@Sim.State.WithDailyCoffee" @onchange="OnCoffeeToggleChanged" />
                     <span>With daily coffee (+60/day)</span>
                 </label>
@@ -108,47 +105,7 @@
                     }
                 </div>
 
-                <div class="flex items-center justify-between gap-2">
-                    <span class="sim-label">
-                        Ranked Priorities @(Sim.State.TargetCleanupPartition.HasValue ? $"(Slot {Sim.State.TargetCleanupPartition.Value})" : "(All Slots)")
-                    </span>
-                    @if (activePriorities.Count > 0)
-                    {
-                        <button type="button" class="btn-link" @onclick="ClearPrioritizedSubstats">Clear</button>
-                    }
-                </div>
-                <div class="flex flex-wrap gap-1">
-                    @for (int i = 0; i < activePriorities.Count; i++)
-                    {
-                        var idx = i;
-                        <span class="ranked-chip">
-                            <span class="rank-badge">#@(idx + 1)</span>
-                            @Disc.FormatStatName(activePriorities[idx])
-                            <button type="button" class="rank-remove-btn" title="Remove" @onclick="() => RemovePrioritizedSubstat(idx)">×</button>
-                        </span>
-                    }
-                </div>
-                @if (availableStats.Count > 0)
-                {
-                    <div class="flex flex-wrap items-center gap-1">
-                        <span class="sim-label">+ Add:</span>
-                        @foreach (var s in availableStats)
-                        {
-                            <button type="button" class="btn-pool-stat" @onclick="() => AddPrioritizedSubstat(s)">
-                                @Disc.FormatStatName(s)
-                            </button>
-                        }
-                    </div>
-                }
-
-                <div class="flex items-center justify-between gap-2">
-                    <span class="sim-label">Min Roll Value (RV)</span>
-                    <div class="rv-stepper">
-                        <button type="button" class="btn-rv-step" aria-label="Lower minimum RV" disabled="@(Sim.State.MinCleanupRv <= 1)" @onclick="DecrementMinRv">−</button>
-                        <span>@Sim.State.MinCleanupRv Rolls</span>
-                        <button type="button" class="btn-rv-step" aria-label="Raise minimum RV" disabled="@(Sim.State.MinCleanupRv >= 5)" @onclick="IncrementMinRv">+</button>
-                    </div>
-                </div>
+                <SubstatFilterPanel Partition="Sim.State.TargetCleanupPartition" />
             </div>
 
             <div class="sim-block">
@@ -297,51 +254,6 @@
         Sim.State.TargetCleanupPartition = partition;
         Sim.State.SanitizePriorities();
         await Storage.SaveStateAsync(Sim.State);
-    }
-
-    private async Task AddPrioritizedSubstat(StatType stat)
-    {
-        var active = Sim.State.GetActivePrioritizedSubstats();
-        if (!active.Contains(stat))
-        {
-            active.Add(stat);
-            await Storage.SaveStateAsync(Sim.State);
-        }
-    }
-
-    private async Task RemovePrioritizedSubstat(int index)
-    {
-        var active = Sim.State.GetActivePrioritizedSubstats();
-        if (index >= 0 && index < active.Count)
-        {
-            active.RemoveAt(index);
-            await Storage.SaveStateAsync(Sim.State);
-        }
-    }
-
-    private async Task ClearPrioritizedSubstats()
-    {
-        var active = Sim.State.GetActivePrioritizedSubstats();
-        active.Clear();
-        await Storage.SaveStateAsync(Sim.State);
-    }
-
-    private async Task IncrementMinRv()
-    {
-        if (Sim.State.MinCleanupRv < 5)
-        {
-            Sim.State.MinCleanupRv++;
-            await Storage.SaveStateAsync(Sim.State);
-        }
-    }
-
-    private async Task DecrementMinRv()
-    {
-        if (Sim.State.MinCleanupRv > 1)
-        {
-            Sim.State.MinCleanupRv--;
-            await Storage.SaveStateAsync(Sim.State);
-        }
     }
 
     private Task RunRoutineCleanup()
