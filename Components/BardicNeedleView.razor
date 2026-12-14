@@ -1,0 +1,145 @@
+@implements IDisposable
+@inject ISimulationService Sim
+@inject StorageService Storage
+
+@{
+    var partition = Sim.State.SelectedCraftPartition;
+    var set = Sim.State.SelectedCraftSet;
+}
+
+<div class="bardic-view">
+    <div class="bardic-dock">
+        <button type="button" class="dock-btn" @onclick="() => OnOpenStorage.InvokeAsync()">
+            <span class="dock-btn-circle"><img src="assets/Icon_Item_Rank_S.webp" alt="" /></span>
+            <span class="dock-btn-label">Dismantle</span>
+        </button>
+        <button type="button" class="dock-btn" @onclick="() => OnOpenStorage.InvokeAsync()">
+            <span class="dock-btn-circle"><img src="assets/Icon_Storage.webp" alt="" /></span>
+            <span class="dock-btn-label">Storage</span>
+        </button>
+    </div>
+
+    <div class="bardic-info">
+        <section class="bardic-card partition-card" aria-label="Partition">
+            @if (partition is int selected)
+            {
+                <div class="partition-card-title">Partition @selected</div>
+                <div class="partition-card-subtitle">Possible Main Stats:</div>
+                <ul class="partition-stats">
+                    @foreach (var stat in SimulationConfig.MainStatOptionsFor(selected))
+                    {
+                        <li>@Disc.FormatStatName(stat)</li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <div class="partition-empty">EMPTY</div>
+            }
+
+            <div class="orientation">
+                <button type="button" class="zzz-pill-btn" disabled aria-describedby="orientation-note">Orientation</button>
+                <p id="orientation-note" class="orientation-note">
+                    @(partition is >= 1 and <= 3
+                        ? "Main stat is fixed on this partition."
+                        : "Main stat targeting is not simulated yet.")
+                </p>
+            </div>
+        </section>
+
+        <section class="bardic-card set-card" aria-label="Tuning set">
+            <span class="up-badge">100%<br />UP</span>
+            <img src="@Disc.GetDiscImagePath(set)" alt="@Disc.FormatSetName(set)" class="set-card-disc" />
+            <div class="set-card-name">@Disc.FormatSetName(set)</div>
+            <button type="button" class="zzz-pill-btn" @onclick="() => OnOpenTrackSettings.InvokeAsync()">Track Settings</button>
+        </section>
+    </div>
+
+    <section class="platter-panel" aria-label="Tuning">
+        <div class="platter-header">
+            <p>Press the number to select a Drive Disc partition</p>
+            <div class="platter-level"><strong>03</strong><span>LEVEL</span></div>
+        </div>
+
+        <div class="platter">
+            <img src="assets/Equipment_Menu_Screen.webp" alt="" class="platter-bg" />
+            <span class="platter-driver">DRIVER</span>
+            @for (int i = 1; i <= 6; i++)
+            {
+                var number = i;
+                var isSelected = partition == number;
+                <button type="button"
+                        class="socket-node socket-@number @(isSelected ? "selected" : "")"
+                        title="Partition @number" aria-label="Partition @number"
+                        aria-pressed="@(isSelected ? "true" : "false")"
+                        @onclick="() => SelectPartition(number)">
+                    <span class="socket-label">@(isSelected ? "+" : number.ToString())</span>
+                </button>
+            }
+        </div>
+
+        <div class="platter-footer">
+            <p class="platter-notice">
+                Guaranteed S-Rank Drive Disc for @(partition.HasValue ? $"Partition {partition}" : "a random partition")
+            </p>
+            <div class="tune-row">
+                @foreach (var count in TuneCounts)
+                {
+                    <button type="button" class="btn-tune"
+                            disabled="@(Sim.State.HiFiMasterCopies < TuneCost(count))"
+                            @onclick="() => TunePartition(count)">
+                        <span class="tune-cost">
+                            <img src="assets/Item_Hi-Fi_Master_Copy.webp" alt="Master Copies" />
+                            @TuneCost(count)
+                        </span>
+                        <span class="tune-label">
+                            @(partition.HasValue ? $"Tune Partition {partition}" : "Tune") × @count.ToString("00")
+                        </span>
+                    </button>
+                }
+            </div>
+        </div>
+    </section>
+</div>
+
+@code {
+    [Parameter] public EventCallback OnOpenTrackSettings { get; set; }
+    [Parameter] public EventCallback OnOpenStorage { get; set; }
+    [Parameter] public EventCallback<List<Disc>> OnDiscsTuned { get; set; }
+
+    private static readonly int[] TuneCounts = { 1, 10 };
+
+    protected override void OnInitialized() => Sim.OnChange += HandleSimStateChanged;
+
+    private void HandleSimStateChanged() => StateHasChanged();
+
+    // Picking the selected partition again clears it, back to a random partition.
+    public async Task SelectPartition(int partition)
+    {
+        Sim.State.SelectedCraftPartition = Sim.State.SelectedCraftPartition == partition ? null : partition;
+        Sim.NotifyStateChanged();
+        await Storage.SaveStateAsync(Sim.State);
+    }
+
+    private int TuneCost(int count) => count * SimulationConfig.CraftCost(Sim.State.SelectedCraftPartition);
+
+    private async Task TunePartition(int count)
+    {
+        if (Sim.State.HiFiMasterCopies < TuneCost(count)) return;
+
+        var crafted = new List<Disc>();
+        for (int i = 0; i < count; i++)
+        {
+            var disc = Sim.CraftSingle(Sim.State.SelectedCraftPartition, Sim.State.SelectedCraftSet);
+            if (disc != null) crafted.Add(disc);
+        }
+
+        if (crafted.Count > 0)
+        {
+            await Storage.SaveStateAsync(Sim.State);
+            await OnDiscsTuned.InvokeAsync(crafted);
+        }
+    }
+
+    public void Dispose() => Sim.OnChange -= HandleSimStateChanged;
+}

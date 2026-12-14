@@ -1,0 +1,89 @@
+@if (IsOpen)
+{
+    var effect = DiscSetEffects.For(previewSet);
+    var matches = FilteredSets.ToList();
+
+    <div class="modal-backdrop-overlay" @onclick="() => OnClose.InvokeAsync()">
+        <div class="zzz-modal-window track-modal" data-watermark="TRACK" role="dialog" aria-modal="true"
+             aria-label="Track Settings" @onclick:stopPropagation="true">
+            <div class="zzz-modal-header">
+                <div class="zzz-modal-title">Track Settings</div>
+                <button type="button" class="zzz-close-btn" title="Close" @onclick="() => OnClose.InvokeAsync()">
+                    <img src="assets/IconCancel.png" alt="Close" />
+                </button>
+            </div>
+
+            <div class="track-banner">Select Tuning Orientation to increase output probability to 100%</div>
+
+            <div class="track-body">
+                <section class="track-effect" aria-live="polite">
+                    <h2 class="track-effect-name">@Disc.FormatSetName(previewSet)</h2>
+                    <div class="track-effect-label">Set Effect</div>
+                    <p><strong>2-Piece Set:</strong> @effect.TwoPiece</p>
+                    <p><strong>4-Piece Set:</strong> @effect.FourPiece</p>
+                </section>
+
+                <section class="track-picker">
+                    <input type="text" class="track-search" placeholder="Search drive disc by name..."
+                           aria-label="Search drive disc by name" value="@searchQuery"
+                           @oninput="e => searchQuery = e.Value?.ToString() ?? string.Empty" />
+                    <div class="track-grid">
+                        @foreach (var set in matches)
+                        {
+                            <button type="button" @key="set"
+                                    class="track-item @(set == previewSet ? "previewed" : "")"
+                                    aria-pressed="@(set == previewSet ? "true" : "false")"
+                                    @onclick="() => previewSet = set">
+                                @if (set == CurrentSet)
+                                {
+                                    <span class="up-badge">100%<br />UP</span>
+                                }
+                                <img src="@Disc.GetDiscImagePath(set)" alt="" />
+                                <span class="track-item-name">@Disc.FormatSetName(set)</span>
+                            </button>
+                        }
+                        @if (matches.Count == 0)
+                        {
+                            <p class="track-none">No sets match "@searchQuery".</p>
+                        }
+                    </div>
+                </section>
+            </div>
+
+            <div class="track-actions">
+                <button type="button" class="zzz-pill-btn" @onclick="() => OnClose.InvokeAsync()">Cancel</button>
+                <button type="button" class="zzz-pill-btn zzz-pill-btn--primary" disabled="@(previewSet == CurrentSet)"
+                        @onclick="() => OnSelectSet.InvokeAsync(previewSet)">
+                    Confirm
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public bool IsOpen { get; set; }
+    [Parameter] public DiscSet CurrentSet { get; set; } = DiscSet.SwingJazz;
+    [Parameter] public EventCallback<DiscSet> OnSelectSet { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private string searchQuery = string.Empty;
+    private DiscSet previewSet = DiscSet.SwingJazz;
+    private bool wasOpen;
+
+    private IEnumerable<DiscSet> FilteredSets =>
+        string.IsNullOrWhiteSpace(searchQuery)
+            ? DiscSetEffects.SelectableSets
+            : DiscSetEffects.SelectableSets.Where(s =>
+                Disc.FormatSetName(s).Contains(searchQuery.Trim(), StringComparison.OrdinalIgnoreCase));
+
+    protected override void OnParametersSet()
+    {
+        if (IsOpen && !wasOpen)
+        {
+            searchQuery = string.Empty;
+            previewSet = CurrentSet;
+        }
+        wasOpen = IsOpen;
+    }
+}

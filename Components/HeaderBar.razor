@@ -5,19 +5,31 @@
 @inject ISimulationService Sim
 @inject StorageService Storage
 
-<header class="tuning-header">
-    <div class="header-actions-left">
-        <button type="button" class="header-icon-btn" title="Reset &amp; Restore Initial State" @onclick="HandleReset">
-            <img src="assets/IconLoadingBig.png" alt="Reset" />
+<header class="top-bar">
+    <nav class="mode-switch" aria-label="View">
+        <button type="button" class="mode-tab @(ActiveView == AppView.RoutineCleanup ? "active" : "")"
+                aria-current="@(ActiveView == AppView.RoutineCleanup ? "page" : null)"
+                @onclick="() => ActiveViewChanged.InvokeAsync(AppView.RoutineCleanup)">Routine Cleanup</button>
+        <button type="button" class="mode-tab @(ActiveView == AppView.BardicNeedle ? "active" : "")"
+                aria-current="@(ActiveView == AppView.BardicNeedle ? "page" : null)"
+                @onclick="() => ActiveViewChanged.InvokeAsync(AppView.BardicNeedle)">Bardic Needle</button>
+    </nav>
+
+    <div class="top-bar-tools">
+        <button type="button" class="top-tool" title="View All Stored Discs" @onclick="HandleOpenStorage">
+            <img src="assets/Icon_Storage.webp" alt="" />
+            <span>Storage</span>
+            <span class="storage-badge">@Sim.State.Inventory.Count</span>
         </button>
-        <button type="button" class="header-icon-btn" title="View All Stored Discs" @onclick="HandleOpenStorage">
-            <img src="assets/Icon_Storage.webp" alt="Storage" />
+        <button type="button" class="top-tool" title="Reset and restore initial state" @onclick="HandleReset">
+            <img src="assets/IconLoadingBig.png" alt="" />
+            <span>Reset</span>
         </button>
     </div>
 
-    <div class="header-currencies-right">
-        <!-- Battery Charge Counter -->
+    <div class="currencies">
         <div class="currency-pill">
+            <img class="currency-icon" src="assets/Item_Battery_Charge.webp" alt="Battery Charge" />
             <input type="text"
                    inputmode="numeric"
                    class="currency-input"
@@ -28,12 +40,13 @@
                    @onkeydown="e => HandleCurrencyKeyDown(e, CommitBattery)"
                    @onkeydown:stopPropagation="true"
                    onfocus="this.select()"
+                   aria-label="Battery Charge"
                    title="Battery Charge (Editable)" />
-            <img class="currency-icon" src="assets/Item_Battery_Charge.webp" alt="Battery" />
+            <button type="button" class="currency-add" title="Add 240 Battery Charge" aria-label="Add 240 Battery Charge"
+                    @onclick="() => QuickAdd(240, 0, 0)">+</button>
         </div>
-
-        <!-- Ether Battery Counter -->
         <div class="currency-pill">
+            <img class="currency-icon" src="assets/Item_Ether_Battery.webp" alt="Ether Batteries" />
             <input type="text"
                    inputmode="numeric"
                    class="currency-input"
@@ -44,12 +57,13 @@
                    @onkeydown="e => HandleCurrencyKeyDown(e, CommitEther)"
                    @onkeydown:stopPropagation="true"
                    onfocus="this.select()"
-                   title="Ether Battery (Editable)" />
-            <img class="currency-icon" src="assets/Item_Ether_Battery.webp" alt="Ether Battery" />
+                   aria-label="Ether Batteries"
+                   title="Ether Batteries (Editable)" />
+            <button type="button" class="currency-add" title="Add 10 Ether Batteries" aria-label="Add 10 Ether Batteries"
+                    @onclick="() => QuickAdd(0, 10, 0)">+</button>
         </div>
-
-        <!-- Hi-Fi Master Copy Counter -->
         <div class="currency-pill">
+            <img class="currency-icon" src="assets/Item_Hi-Fi_Master_Copy.webp" alt="Master Copies" />
             <input type="text"
                    inputmode="numeric"
                    class="currency-input"
@@ -60,13 +74,17 @@
                    @onkeydown="e => HandleCurrencyKeyDown(e, CommitHiFi)"
                    @onkeydown:stopPropagation="true"
                    onfocus="this.select()"
-                   title="Hi-Fi Master Copies (Editable)" />
-            <img class="currency-icon" src="assets/Item_Hi-Fi_Master_Copy.webp" alt="Hi-Fi Master Copy" />
+                   aria-label="Master Copies"
+                   title="Master Copies (Editable)" />
+            <button type="button" class="currency-add" title="Add 60 Master Copies" aria-label="Add 60 Master Copies"
+                    @onclick="() => QuickAdd(0, 0, 60)">+</button>
         </div>
     </div>
 </header>
 
 @code {
+    [Parameter] public AppView ActiveView { get; set; }
+    [Parameter] public EventCallback<AppView> ActiveViewChanged { get; set; }
     [Parameter] public EventCallback OnOpenStorage { get; set; }
     [Parameter] public EventCallback OnReset { get; set; }
 
@@ -148,6 +166,19 @@
         StateHasChanged();
         await Storage.SaveStateAsync(Sim.State);
         Sim.NotifyStateChanged();
+    }
+
+    private async Task QuickAdd(int charge, int ether, int copies)
+    {
+        // Saturate at the largest value the 8-digit inputs can show.
+        static int Add(int value, int amount) =>
+            amount == 0 ? value : (int)Math.Min(99_999_999L, (long)value + amount);
+
+        Sim.State.BatteryCharge = Add(Sim.State.BatteryCharge, charge);
+        Sim.State.EtherBatteries = Add(Sim.State.EtherBatteries, ether);
+        Sim.State.HiFiMasterCopies = Add(Sim.State.HiFiMasterCopies, copies);
+        Sim.NotifyStateChanged();
+        await Storage.SaveStateAsync(Sim.State);
     }
 
     private void HandleCurrencyKeyDown(KeyboardEventArgs e, Action commitAction)

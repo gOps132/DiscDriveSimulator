@@ -1,0 +1,274 @@
+/* Ether Battery and Track Settings dialogs, on top of modal-common.css. */
+.ether-modal {
+    width: 36rem;
+    overflow-y: auto;
+}
+
+.ether-modal-title {
+    font-size: 1.5rem;
+}
+
+.ether-modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding: 1rem;
+    border-radius: 1rem;
+    background: #050506;
+}
+
+.ether-modal-icon {
+    width: 6.5rem;
+    height: 6.5rem;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.ether-modal-name {
+    font-size: 1.5rem;
+    font-weight: 900;
+}
+
+.ether-modal-owned {
+    font-size: 1.15rem;
+}
+
+.ether-modal-desc {
+    font-weight: 700;
+    color: #9a9ea8;
+    line-height: 1.3;
+}
+
+.ether-use-pill {
+    padding: 0.3rem;
+    border-radius: 999px;
+    background: #2f3137;
+    font-weight: 900;
+    text-align: center;
+}
+
+.ether-stepper {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 900;
+}
+
+.ether-step-btn,
+.ether-max-btn {
+    flex-shrink: 0;
+    height: 2.2rem;
+    min-width: 2.2rem;
+    border: 2px solid #34363d;
+    border-radius: 999px;
+    background: #0d0d0f;
+    color: #fff;
+    font-family: inherit;
+    font-size: 1.25rem;
+    font-weight: 900;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.ether-max-btn {
+    padding: 0 0.6rem;
+    font-size: 0.85rem;
+}
+
+.ether-step-btn:disabled,
+.ether-max-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.ether-range {
+    flex: 1;
+    min-width: 0;
+    accent-color: #f7e600;
+}
+
+.ether-empty {
+    font-weight: 700;
+    color: #f2a900;
+    text-align: center;
+}
+
+.ether-modal-actions,
+.track-actions {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+}
+
+.ether-modal-actions .zzz-pill-btn,
+.track-actions .zzz-pill-btn {
+    flex: 1;
+    max-width: 16rem;
+}
+
+.track-modal {
+    width: 62rem;
+    height: 42rem;
+}
+
+.track-banner {
+    position: relative;
+    z-index: 1;
+    padding: 0.4rem 1rem;
+    border-radius: 999px;
+    background: #050506;
+    font-size: 1.1rem;
+    font-weight: 900;
+    text-align: center;
+    line-height: 1.2;
+}
+
+.track-body {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 17rem minmax(0, 1fr);
+    gap: 1rem;
+    padding: 0.85rem;
+    border-radius: 1rem;
+    background: #050506;
+}
+
+.track-effect {
+    overflow-y: auto;
+    padding-right: 0.5rem;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.track-effect p {
+    margin-bottom: 0.4rem;
+}
+
+.track-effect-name {
+    font-size: 1.6rem;
+    font-weight: 900;
+    line-height: 1.1;
+}
+
+.track-effect-label {
+    margin: 0.5rem 0;
+    color: #7c7f88;
+    font-weight: 900;
+}
+
+.track-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    min-width: 0;
+    min-height: 0;
+}
+
+.track-search {
+    width: 100%;
+    padding: 0.45rem 0.9rem;
+    border: 1px solid #2b2e38;
+    border-radius: 999px;
+    background: #121316;
+    color: #fff;
+    font-family: inherit;
+    font-size: 1rem;
+    outline: none;
+}
+
+.track-search:focus {
+    border-color: #f7e600;
+}
+
+.track-grid {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+    grid-auto-rows: max-content;
+    gap: 0.6rem;
+    padding: 0.45rem;
+}
+
+.track-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.5rem 0.3rem;
+    border: 3px solid transparent;
+    border-radius: 0.9rem;
+    background: #1b1c20;
+    color: #fff;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.track-item:hover {
+    border-color: #55585f;
+}
+
+.track-item.previewed {
+    border-color: #a6c814;
+}
+
+.track-item img {
+    width: 4.8rem;
+    height: 4.8rem;
+    object-fit: contain;
+}
+
+.track-item-name {
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: #b7bac2;
+    line-height: 1.1;
+}
+
+.track-none {
+    grid-column: 1 / -1;
+    color: #7c7f88;
+    text-align: center;
+}
+
+@media (max-width: 700px) {
+    .track-modal,
+    .ether-modal {
+        padding: 0.85rem;
+    }
+
+    .track-modal {
+        width: 96vw;
+        height: 92vh;
+    }
+
+    .track-banner {
+        font-size: 0.9rem;
+    }
+
+    .track-body {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 0.7fr) minmax(0, 1fr);
+    }
+
+    .track-grid {
+        grid-template-columns: repeat(auto-fill, minmax(5.8rem, 1fr));
+    }
+
+    .ether-modal-icon {
+        width: 4.5rem;
+        height: 4.5rem;
+    }
+
+    .ether-stepper {
+        gap: 0.35rem;
+    }
+}
