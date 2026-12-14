@@ -69,11 +69,11 @@
         <!-- Action Buttons: Tune x01 & Tune x10 -->
         <div class="tune-buttons-row">
             <button type="button" class="btn-tune"
-                    disabled="@(Sim.State.HiFiMasterCopies < 6)"
+                    disabled="@(Sim.State.HiFiMasterCopies < TuneCost(1))"
                     @onclick="() => TunePartition(1)">
                 <div class="tune-cost-group">
                     <img src="assets/Item_Hi-Fi_Master_Copy.webp" alt="Cost" class="tune-cost-icon" />
-                    <span>6</span>
+                    <span>@TuneCost(1)</span>
                 </div>
                 <div class="tune-label-group">
                     <span class="tune-sub-text">@(SelectedPartition.HasValue ? $"Tune Partition {SelectedPartition.Value}" : "Tune Random Partition")</span>
@@ -82,11 +82,11 @@
             </button>
 
             <button type="button" class="btn-tune"
-                    disabled="@(Sim.State.HiFiMasterCopies < 60)"
+                    disabled="@(Sim.State.HiFiMasterCopies < TuneCost(10))"
                     @onclick="() => TunePartition(10)">
                 <div class="tune-cost-group">
                     <img src="assets/Item_Hi-Fi_Master_Copy.webp" alt="Cost" class="tune-cost-icon" />
-                    <span>60</span>
+                    <span>@TuneCost(10)</span>
                 </div>
                 <div class="tune-label-group">
                     <span class="tune-sub-text">@(SelectedPartition.HasValue ? $"Tune Partition {SelectedPartition.Value}" : "Tune Random Partition")</span>
@@ -142,10 +142,11 @@
         }
     }
 
+    private int TuneCost(int count) => count * SimulationConfig.CraftCost(SelectedPartition);
+
     private async Task TunePartition(int count)
     {
-        int cost = count * SimulationConfig.MasterCopiesPerCraft;
-        if (Sim.State.HiFiMasterCopies < cost) return;
+        if (Sim.State.HiFiMasterCopies < TuneCost(count)) return;
 
         var craftedDiscs = new List<Disc>();
         for (int i = 0; i < count; i++)

@@ -79,6 +79,8 @@
         padding: 1.15rem;
         max-height: 92vh;
         overflow-y: auto;
+        /* The oversized watermark would otherwise let the modal pan sideways. */
+        overflow-x: hidden;
     }
 
     .obtain-body {
@@ -88,5 +90,7 @@
 
     .obtain-disc-grid {
         max-height: 300px;
+        /* Fit as many columns as the 80px disc slots allow; six would overlap on phones. */
+        grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
     }
 }

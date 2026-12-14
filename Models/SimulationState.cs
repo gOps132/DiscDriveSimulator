@@ -19,9 +19,11 @@ public class SimulationState
     public int TotalDiscsCrafted { get; set; }
 
     // Inventory & Currency
-    public int BatteryCharge { get; set; } = 240;
-    public int EtherBatteries { get; set; } = 12;
-    public int HiFiMasterCopies { get; set; } = 60;
+    // Single source of truth for a new player's wallet: first visit and Reset both use these.
+    public const int StartingBatteryCharge = 240;
+    public int BatteryCharge { get; set; } = StartingBatteryCharge;
+    public int EtherBatteries { get; set; }
+    public int HiFiMasterCopies { get; set; }
     public List<Disc> Inventory { get; set; } = new();
 
     // Routine Cleanup Settings
@@ -160,6 +162,8 @@ public class SimulationState
         TotalDiscsDropped = 0;
         TotalDiscsDismantled = 0;
         TotalDiscsCrafted = 0;
+        BatteryCharge = StartingBatteryCharge;
+        EtherBatteries = 0;
         HiFiMasterCopies = 0;
         Inventory.Clear();
         TargetCleanupPartition = null;

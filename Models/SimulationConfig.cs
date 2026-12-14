@@ -29,7 +29,12 @@ public static class SimulationConfig
     public const int BatteryPerRun = 60;
     public const int MinDropsPerRun = 2;
     public const int MaxDropsPerRun = 3;
-    public const int MasterCopiesPerCraft = 6;
+    // Choosing the partition costs double a random one.
+    public const int MasterCopiesPerTargetedCraft = 6;
+    public const int MasterCopiesPerRandomCraft = 3;
+
+    public static int CraftCost(int? partition) =>
+        partition.HasValue ? MasterCopiesPerTargetedCraft : MasterCopiesPerRandomCraft;
 
     // One counter per DismantleReason, indexed directly in the hot loop.
     public const int DismantleReasonCount = 5;

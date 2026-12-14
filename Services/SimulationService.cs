@@ -418,9 +418,10 @@ public class SimulationService : ISimulationService
 
     public Disc? CraftSingle(int? partition = null, DiscSet? set = null)
     {
-        if (State.HiFiMasterCopies < SimulationConfig.MasterCopiesPerCraft) return null;
+        int cost = SimulationConfig.CraftCost(partition);
+        if (State.HiFiMasterCopies < cost) return null;
 
-        State.HiFiMasterCopies -= SimulationConfig.MasterCopiesPerCraft;
+        State.HiFiMasterCopies -= cost;
         State.TotalDiscsCrafted++;
 
         var disc = _generator.GenerateDisc(partition, set, isCrafted: true);
@@ -443,7 +444,7 @@ public class SimulationService : ISimulationService
 
     public int CraftMax(int? partition, DiscSet? set = null)
     {
-        int maxPossible = State.HiFiMasterCopies / SimulationConfig.MasterCopiesPerCraft;
+        int maxPossible = State.HiFiMasterCopies / SimulationConfig.CraftCost(partition);
         return CraftMultiple(partition, maxPossible, set);
     }
 
