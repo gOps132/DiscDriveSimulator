@@ -136,6 +136,29 @@ public class SimulationService : ISimulationService
         return result;
     }
 
+    public int ConvertEtherBatteries(int count)
+    {
+        int used = MoveEtherToCharge(count);
+        if (used > 0) NotifyStateChanged();
+        return used;
+    }
+
+    // One battery buys exactly one run, so charge the player already held is left alone.
+    public async Task<SimulationRunResult> AutoCombatAsync(int batteries, IProgress<double>? progress = null, CancellationToken ct = default)
+    {
+        int used = MoveEtherToCharge(batteries);
+        if (used == 0) return new SimulationRunResult();
+        return await RunSimulationAsync(used * SimulationConfig.BatteryPerRun, progress, ct);
+    }
+
+    private int MoveEtherToCharge(int count)
+    {
+        int used = Math.Clamp(count, 0, SimulationConfig.MaxEtherUses(State.BatteryCharge, State.EtherBatteries));
+        State.EtherBatteries -= used;
+        State.BatteryCharge += used * SimulationConfig.BatteryPerRun;
+        return used;
+    }
+
     // Builds the Roll Value CDFs for the current prioritized-substat setup, one per
     // (partition, main stat, substat count) combination.
     //

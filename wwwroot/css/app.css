@@ -4,11 +4,12 @@
 /* Shared ZZZ Modal Design System */
 @import url('modal-common.css');
 
-/* Bardic Needle Tuning Room & Circular Drive Bay Console.
-   INTENTIONALLY VANILLA (hybrid boundary): 1,279 lines of console game-art
-   (clip-paths, rarity, animations). Layout-only Tailwind may be added
-   additively in markup; do not rewrite these rules as utilities. */
-@import url('tuning.css');
+/* Screen shell, then one stylesheet per view and per new modal.
+   Hand-written where it is game art; layout utilities live in the markup. */
+@import url('shell.css');
+@import url('cleanup.css');
+@import url('bardic.css');
+@import url('dialogs.css');
 
 /* "Obtain" S-Rank Drop Modal */
 @import url('obtain-modal.css');

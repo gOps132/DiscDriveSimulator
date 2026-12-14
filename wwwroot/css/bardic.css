@@ -1,0 +1,362 @@
+/* Bardic Needle view: dock buttons, partition and set cards, hexagonal platter. */
+.bardic-view {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 15rem minmax(0, 34rem);
+    grid-template-areas: "dock info platter";
+    gap: 0.9rem;
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+}
+
+.bardic-dock {
+    grid-area: dock;
+    align-self: end;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.dock-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+
+.dock-btn-circle {
+    display: grid;
+    place-items: center;
+    width: 4.2rem;
+    height: 4.2rem;
+    border: 4px solid #050506;
+    border-radius: 50%;
+    background: #1b1c20;
+}
+
+.dock-btn:hover .dock-btn-circle {
+    border-color: #f7e600;
+}
+
+.dock-btn-circle img {
+    width: 2.2rem;
+    height: 2.2rem;
+    object-fit: contain;
+}
+
+.dock-btn-label {
+    margin-top: -0.5rem;
+    padding: 0 0.7rem;
+    border-radius: 999px;
+    background: #050506;
+    font-weight: 900;
+}
+
+.bardic-info {
+    grid-area: info;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    min-width: 0;
+}
+
+.bardic-card {
+    border: 3px solid #050506;
+    border-radius: 1.25rem;
+    background: rgba(12, 12, 14, 0.82);
+    box-shadow: 0 0 0 1px #33353c;
+}
+
+.partition-card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.9rem;
+}
+
+.partition-card-title {
+    font-weight: 800;
+    color: #8b8f99;
+}
+
+.partition-card-subtitle {
+    font-size: 1.15rem;
+    font-weight: 900;
+    line-height: 1.1;
+}
+
+.partition-stats {
+    list-style: none;
+    font-weight: 800;
+    color: #c4c7cf;
+}
+
+.partition-empty {
+    margin: auto 0;
+    padding: 0.2rem;
+    border-radius: 999px;
+    background: #050506;
+    color: #6b6e76;
+    font-size: 1.15rem;
+    font-weight: 900;
+    text-align: center;
+}
+
+.orientation {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.orientation-note {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #7c7f88;
+    text-align: center;
+}
+
+.set-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.9rem 0.75rem;
+}
+
+.set-card-disc {
+    width: 6.5rem;
+    height: 6.5rem;
+    object-fit: contain;
+}
+
+.set-card-name {
+    width: 100%;
+    border-radius: 999px;
+    background: #050506;
+    font-size: 1.15rem;
+    font-weight: 900;
+    text-align: center;
+}
+
+.set-card .zzz-pill-btn {
+    width: 100%;
+}
+
+.platter-panel {
+    grid-area: platter;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+    padding: 0.75rem;
+    border: 3px solid #050506;
+    border-radius: 1.5rem;
+    background: #1a1b1f;
+    box-shadow: 0 0 0 1px #3a3c43, 0 12px 30px rgba(0, 0, 0, 0.6);
+}
+
+.platter-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.4rem 0.35rem 1rem;
+    border-radius: 999px;
+    background: #050506;
+}
+
+.platter-header p {
+    flex: 1;
+    font-size: 1.15rem;
+    font-weight: 900;
+    line-height: 1.1;
+    text-align: center;
+}
+
+.platter-level {
+    display: grid;
+    place-content: center;
+    flex-shrink: 0;
+    width: 3rem;
+    height: 3rem;
+    border: 2px solid #3a3c43;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 0.9;
+}
+
+.platter-level strong {
+    font-size: 1.25rem;
+}
+
+.platter-level span {
+    font-size: 0.55rem;
+    font-weight: 900;
+    color: #8b8f99;
+}
+
+/* Sockets are placed in percentages of the artwork, so it must keep its aspect ratio. */
+.platter {
+    position: relative;
+    width: 100%;
+    max-width: 29rem;
+    aspect-ratio: 870 / 778;
+    margin: auto;
+    container-type: inline-size;
+}
+
+.platter-bg {
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.8));
+}
+
+.platter-driver {
+    position: absolute;
+    top: 18%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 2.2cqw;
+    font-weight: 900;
+    color: #8b8f99;
+}
+
+.socket-node {
+    position: absolute;
+    width: 23%;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border: 3px solid transparent;
+    border-radius: 50%;
+    background: transparent;
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+}
+
+.socket-node:hover {
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.socket-label {
+    font-size: 9cqw;
+    font-weight: 900;
+    line-height: 1;
+    color: #5c5f67;
+}
+
+.socket-node.selected {
+    border: 0.4rem solid #7ba312;
+    background: #050506;
+    box-shadow: 0 0 18px rgba(150, 200, 30, 0.55);
+}
+
+.socket-node.selected .socket-label {
+    color: #a6d92a;
+    font-size: 11cqw;
+}
+
+.socket-1 { left: 29.2%; top: 17.7%; }
+.socket-2 { left: 15.3%; top: 49.8%; }
+.socket-3 { left: 29.2%; top: 82.2%; }
+.socket-4 { left: 70.3%; top: 82.2%; }
+.socket-5 { left: 84.2%; top: 49.8%; }
+.socket-6 { left: 70.3%; top: 17.7%; }
+
+.platter-notice {
+    margin-bottom: 0.4rem;
+    font-weight: 800;
+    color: #9a9ea8;
+    line-height: 1.2;
+}
+
+.tune-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+}
+
+.btn-tune {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-width: 0;
+    padding: 0.35rem;
+    border: 0;
+    border-radius: 1.25rem;
+    background: #2b2d33;
+    cursor: pointer;
+}
+
+.tune-cost {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 900;
+}
+
+.tune-cost img {
+    width: 1.5rem;
+    height: 1.5rem;
+    object-fit: contain;
+}
+
+.tune-label {
+    padding: 0.5rem 0.25rem;
+    border: 2px solid #3a3c43;
+    border-radius: 999px;
+    background: #0d0d0f;
+    font-size: 1.1rem;
+    font-weight: 900;
+    font-style: italic;
+}
+
+.btn-tune:hover:not(:disabled) .tune-label {
+    border-color: #f7e600;
+}
+
+.btn-tune:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+@media (max-width: 1000px) {
+    .bardic-view {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "platter" "info" "dock";
+        max-width: 34rem;
+    }
+
+    .bardic-info {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .bardic-dock {
+        flex-direction: row;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 640px) {
+    .platter-header p {
+        font-size: 0.95rem;
+    }
+
+    .tune-label {
+        font-size: 0.9rem;
+    }
+
+    .set-card-disc {
+        width: 5rem;
+        height: 5rem;
+    }
+}

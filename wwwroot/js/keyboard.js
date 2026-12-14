@@ -12,3 +12,14 @@ window.appKeyboard = {
         document.addEventListener('keydown', this.listener);
     }
 };
+
+// Stage carousel. Scrolls only the track, never the page.
+window.appCarousel = {
+    page(track, direction) {
+        track.scrollBy({ left: direction * track.clientWidth * 0.8, behavior: 'smooth' });
+    },
+    reveal(track, cardId) {
+        const card = document.getElementById(cardId);
+        if (card) track.scrollLeft = card.offsetLeft - (track.clientWidth - card.offsetWidth) / 2;
+    }
+};

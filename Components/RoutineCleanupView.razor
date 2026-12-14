@@ -1,0 +1,406 @@
+@implements IDisposable
+@inject ISimulationService Sim
+@inject StorageService Storage
+@inject IJSRuntime JS
+
+@{
+    var stage = GetCurrentStage();
+    var availableRuns = Sim.State.BatteryCharge / SimulationConfig.BatteryPerRun;
+    var activePriorities = Sim.State.GetActivePrioritizedSubstats();
+    var availableStats = SimulationConfig.GetValidSubstatPool(Sim.State.TargetCleanupPartition)
+        .Where(s => !activePriorities.Contains(s)).ToList();
+}
+
+<div class="cleanup-view">
+    <div class="cleanup-columns">
+        <section class="stage-panel" aria-label="Routine Cleanup stage">
+            <div class="stage-feature">
+                <div class="stage-art">
+                    @foreach (var set in new[] { stage.Set1, stage.Set2 })
+                    {
+                        var effect = DiscSetEffects.For(set);
+                        <article class="stage-set">
+                            <img src="@Disc.GetDiscImagePath(set)" alt="@Disc.FormatSetName(set)" />
+                            <h3>@Disc.FormatSetName(set)</h3>
+                            <p><strong>2-pc</strong> @effect.TwoPiece</p>
+                            <p class="stage-set-four"><strong>4-pc</strong> @effect.FourPiece</p>
+                        </article>
+                    }
+                </div>
+
+                <div class="stage-intel">
+                    <h2 class="stage-title">@stage.Name</h2>
+                    <div class="intel-row">
+                        <span>Buffed Attributes</span>
+                        <span class="flex flex-wrap justify-end gap-2">
+                            @foreach (var element in stage.BuffedAttributes)
+                            {
+                                <span class="attribute attribute--@element.ToLowerInvariant()">@element</span>
+                            }
+                        </span>
+                    </div>
+                    <div class="intel-label">Special Effects</div>
+                    <p class="intel-box">@stage.SpecialEffect</p>
+                    <div class="intel-label">Reward Details</div>
+                    <div class="intel-box reward-row">
+                        <DiscSlot Set="stage.Set1" ShowPartition="false" Size="64px" />
+                        <DiscSlot Set="stage.Set2" ShowPartition="false" Size="64px" />
+                        <span>2–3 S-Rank Drive Discs per run.<br />Dismantled drops become Hi-Fi Master Copies.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stage-carousel">
+                <button type="button" class="carousel-arrow" aria-label="Scroll to newer stages"
+                        @onclick="() => ScrollCarousel(-1)">&#8249;</button>
+                <div class="carousel-track" @ref="carouselTrack">
+                    @foreach (var item in RoutineCleanupStage.NewestFirst)
+                    {
+                        var isSelected = item.Id == stage.Id;
+                        <button type="button" @key="item.Id" id="stage-card-@item.Id"
+                                class="stage-card @(isSelected ? "selected" : "")"
+                                aria-pressed="@(isSelected ? "true" : "false")"
+                                @onclick="() => SelectStage(item.Id)">
+                            <span class="stage-card-title">@item.Name</span>
+                            <span class="stage-card-discs">
+                                <img src="@Disc.GetDiscImagePath(item.Set1)" alt="@Disc.FormatSetName(item.Set1)" />
+                                <img src="@Disc.GetDiscImagePath(item.Set2)" alt="@Disc.FormatSetName(item.Set2)" />
+                            </span>
+                            <span class="stage-card-level">LEVEL <strong>60</strong></span>
+                        </button>
+                    }
+                </div>
+                <button type="button" class="carousel-arrow" aria-label="Scroll to older stages"
+                        @onclick="() => ScrollCarousel(1)">&#8250;</button>
+            </div>
+        </section>
+
+        <aside class="sim-panel" aria-label="Simulator controls">
+            <div class="sim-block">
+                <label class="coffee-toggle">
+                    <input type="checkbox" checked="@Sim.State.WithDailyCoffee" @onchange="OnCoffeeToggleChanged" />
+                    <span>With daily coffee (+60/day)</span>
+                </label>
+                <div class="grid grid-cols-4 gap-2">
+                    @foreach (var (label, days) in Presets)
+                    {
+                        <button type="button" class="btn-preset" title="Set Battery Charge to @days day(s) of farming"
+                                @onclick="() => ApplyPreset(days)">
+                            <strong>@label</strong>
+                            <span>@((days * ChargePerDay).ToString("N0"))</span>
+                        </button>
+                    }
+                </div>
+            </div>
+
+            <div class="sim-block">
+                <div class="sim-heading">Target &amp; Substats Priority</div>
+                <div class="grid grid-cols-7 gap-1">
+                    <button type="button"
+                            class="target-part-pill @(Sim.State.TargetCleanupPartition == null ? "active" : "")"
+                            @onclick="() => SetCleanupTargetPartition(null)">All</button>
+                    @for (int p = 1; p <= 6; p++)
+                    {
+                        var part = p;
+                        <button type="button"
+                                class="target-part-pill @(Sim.State.TargetCleanupPartition == part ? "active" : "")"
+                                @onclick="() => SetCleanupTargetPartition(part)">@part</button>
+                    }
+                </div>
+
+                <div class="flex items-center justify-between gap-2">
+                    <span class="sim-label">
+                        Ranked Priorities @(Sim.State.TargetCleanupPartition.HasValue ? $"(Slot {Sim.State.TargetCleanupPartition.Value})" : "(All Slots)")
+                    </span>
+                    @if (activePriorities.Count > 0)
+                    {
+                        <button type="button" class="btn-link" @onclick="ClearPrioritizedSubstats">Clear</button>
+                    }
+                </div>
+                <div class="flex flex-wrap gap-1">
+                    @for (int i = 0; i < activePriorities.Count; i++)
+                    {
+                        var idx = i;
+                        <span class="ranked-chip">
+                            <span class="rank-badge">#@(idx + 1)</span>
+                            @Disc.FormatStatName(activePriorities[idx])
+                            <button type="button" class="rank-remove-btn" title="Remove" @onclick="() => RemovePrioritizedSubstat(idx)">×</button>
+                        </span>
+                    }
+                </div>
+                @if (availableStats.Count > 0)
+                {
+                    <div class="flex flex-wrap items-center gap-1">
+                        <span class="sim-label">+ Add:</span>
+                        @foreach (var s in availableStats)
+                        {
+                            <button type="button" class="btn-pool-stat" @onclick="() => AddPrioritizedSubstat(s)">
+                                @Disc.FormatStatName(s)
+                            </button>
+                        }
+                    </div>
+                }
+
+                <div class="flex items-center justify-between gap-2">
+                    <span class="sim-label">Min Roll Value (RV)</span>
+                    <div class="rv-stepper">
+                        <button type="button" class="btn-rv-step" aria-label="Lower minimum RV" disabled="@(Sim.State.MinCleanupRv <= 1)" @onclick="DecrementMinRv">−</button>
+                        <span>@Sim.State.MinCleanupRv Rolls</span>
+                        <button type="button" class="btn-rv-step" aria-label="Raise minimum RV" disabled="@(Sim.State.MinCleanupRv >= 5)" @onclick="IncrementMinRv">+</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sim-block">
+                @if (RunSummary != null)
+                {
+                    <div class="sim-label sim-label--accent">
+                        Last run: @RunSummary.Runs runs · @RunSummary.KeptDiscs.Count kept · avg CV @RunSummary.AverageCv
+                    </div>
+                }
+                <dl class="counters">
+                    <div><dt>Runs</dt><dd>@Sim.State.TotalRuns</dd></div>
+                    <div><dt>Spent</dt><dd>@Sim.State.TotalBatterySpent</dd></div>
+                    <div><dt>Drops</dt><dd>@Sim.State.TotalDiscsDropped</dd></div>
+                    <div><dt>Dismantled</dt><dd>@Sim.State.TotalDiscsDismantled</dd></div>
+                </dl>
+            </div>
+        </aside>
+    </div>
+
+    <div class="cleanup-footer">
+        <div class="auto-dismantle-pill" role="note"
+             title="Drops below your RV threshold are dismantled as they roll, so only discs worth keeping enter storage.">
+            <span class="auto-dismantle-dot"></span>
+            <span>Auto Dismantle<small>Always on</small></span>
+        </div>
+
+        <div class="cleanup-actions">
+            <div class="action-group">
+                <span class="action-count">
+                    <img src="assets/Item_Ether_Battery.webp" alt="Ether Batteries" />
+                    @Sim.State.EtherBatteries
+                </span>
+                <button type="button" class="zzz-pill-btn" disabled="@isRunning" @onclick="() => OnOpenEtherModal.InvokeAsync()">
+                    Use Ether Battery
+                </button>
+            </div>
+            <div class="action-group">
+                <span class="action-count">
+                    <img src="assets/Item_Battery_Charge.webp" alt="Battery Charge" />
+                    @Sim.State.BatteryCharge/@SimulationConfig.BatteryPerRun
+                </span>
+                <button type="button" class="zzz-pill-btn zzz-pill-btn--primary"
+                        disabled="@(availableRuns == 0 || isRunning)" @onclick="RunRoutineCleanup">
+                    @if (isRunning)
+                    {
+                        @(runStatus ?? $"Cleaning... {(int)(runProgress * 100)}%")
+                    }
+                    else
+                    {
+                        <text>Start Cleanup</text>
+                        @if (availableRuns > 0)
+                        {
+                            <small>@availableRuns @(availableRuns == 1 ? "run" : "runs")</small>
+                        }
+                    }
+                </button>
+            </div>
+        </div>
+        @if (isRunning)
+        {
+            <div class="run-progress-bar"><div class="run-progress-fill" style="width:@((int)(runProgress * 100))%"></div></div>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public SimulationRunResult? RunSummary { get; set; }
+
+    [Parameter]
+    public EventCallback<SimulationRunResult> OnSimulationCompleted { get; set; }
+
+    [Parameter]
+    public EventCallback OnOpenEtherModal { get; set; }
+
+    // False while the other view is showing; a hidden carousel cannot be scrolled.
+    [Parameter]
+    public bool IsActive { get; set; }
+
+    private static readonly (string Label, int Days)[] Presets = { ("1D", 1), ("1W", 7), ("3W", 21), ("1M", 30) };
+
+    private ElementReference carouselTrack;
+    private string? revealedStageId;
+
+    private int ChargePerDay => Sim.State.WithDailyCoffee ? 300 : 240;
+
+    private bool isRunning = false;
+    private double runProgress = 0;
+    private string? runStatus = null;
+
+    protected override void OnInitialized()
+    {
+        Sim.OnChange += HandleSimStateChanged;
+    }
+
+    private void HandleSimStateChanged()
+    {
+        StateHasChanged();
+    }
+
+    private RoutineCleanupStage GetCurrentStage()
+    {
+        return RoutineCleanupStage.AllStages.FirstOrDefault(s => s.Id == Sim.State.SelectedCleanupStageId)
+               ?? RoutineCleanupStage.AllStages[0];
+    }
+
+    private async Task SelectStage(string stageId)
+    {
+        Sim.State.SelectedCleanupStageId = stageId;
+        await Storage.SaveStateAsync(Sim.State);
+    }
+
+    // Brings the selected card into view on first show, after a saved state loads, and on reset.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!IsActive)
+        {
+            revealedStageId = null;
+            return;
+        }
+
+        var stageId = GetCurrentStage().Id;
+        if (stageId == revealedStageId) return;
+        revealedStageId = stageId;
+        await JS.InvokeVoidAsync("appCarousel.reveal", carouselTrack, $"stage-card-{stageId}");
+    }
+
+    private async Task ScrollCarousel(int direction) =>
+        await JS.InvokeVoidAsync("appCarousel.page", carouselTrack, direction);
+
+    private async Task OnCoffeeToggleChanged(ChangeEventArgs e)
+    {
+        Sim.State.WithDailyCoffee = (bool)(e.Value ?? false);
+        await Storage.SaveStateAsync(Sim.State);
+    }
+
+    private async Task ApplyPreset(int days)
+    {
+        Sim.State.BatteryCharge = days * ChargePerDay;
+        Sim.NotifyStateChanged();
+        await Storage.SaveStateAsync(Sim.State);
+    }
+
+    private async Task SetCleanupTargetPartition(int? partition)
+    {
+        Sim.State.TargetCleanupPartition = partition;
+        Sim.State.SanitizePriorities();
+        await Storage.SaveStateAsync(Sim.State);
+    }
+
+    private async Task AddPrioritizedSubstat(StatType stat)
+    {
+        var active = Sim.State.GetActivePrioritizedSubstats();
+        if (!active.Contains(stat))
+        {
+            active.Add(stat);
+            await Storage.SaveStateAsync(Sim.State);
+        }
+    }
+
+    private async Task RemovePrioritizedSubstat(int index)
+    {
+        var active = Sim.State.GetActivePrioritizedSubstats();
+        if (index >= 0 && index < active.Count)
+        {
+            active.RemoveAt(index);
+            await Storage.SaveStateAsync(Sim.State);
+        }
+    }
+
+    private async Task ClearPrioritizedSubstats()
+    {
+        var active = Sim.State.GetActivePrioritizedSubstats();
+        active.Clear();
+        await Storage.SaveStateAsync(Sim.State);
+    }
+
+    private async Task IncrementMinRv()
+    {
+        if (Sim.State.MinCleanupRv < 5)
+        {
+            Sim.State.MinCleanupRv++;
+            await Storage.SaveStateAsync(Sim.State);
+        }
+    }
+
+    private async Task DecrementMinRv()
+    {
+        if (Sim.State.MinCleanupRv > 1)
+        {
+            Sim.State.MinCleanupRv--;
+            await Storage.SaveStateAsync(Sim.State);
+        }
+    }
+
+    private Task RunRoutineCleanup()
+    {
+        int runs = Sim.State.BatteryCharge / SimulationConfig.BatteryPerRun;
+        return runs <= 0
+            ? Task.CompletedTask
+            : ExecuteRun(progress => Sim.RunSimulationAsync(runs * SimulationConfig.BatteryPerRun, progress));
+    }
+
+    public Task AutoCombat(int batteries) => ExecuteRun(progress => Sim.AutoCombatAsync(batteries, progress));
+
+    // Runs in async batches so the WASM UI thread can paint progress.
+    private async Task ExecuteRun(Func<IProgress<double>, Task<SimulationRunResult>> run)
+    {
+        if (isRunning) return;
+
+        isRunning = true;
+        runProgress = 0;
+        runStatus = null;
+        try
+        {
+            var progress = new Progress<double>(p =>
+            {
+                runProgress = p;
+                runStatus = null;
+                StateHasChanged();
+            });
+            var result = await run(progress);
+            if (result.Runs == 0) return;
+
+            // Compute is done — pin to 100% BEFORE the blocking save/render phase
+            // so the bar never stalls at 99% while localStorage + modal render.
+            runProgress = 1;
+            runStatus = "Saving...";
+            StateHasChanged();
+            await Task.Yield();
+
+            await Storage.SaveStateAsync(Sim.State);
+
+            // Notify parent callback (Home does not re-save for the routine path)
+            if (OnSimulationCompleted.HasDelegate)
+            {
+                runStatus = "Opening...";
+                StateHasChanged();
+                await OnSimulationCompleted.InvokeAsync(result);
+            }
+        }
+        finally
+        {
+            isRunning = false;
+            runProgress = 0;
+            runStatus = null;
+            StateHasChanged();
+        }
+    }
+
+    public void Dispose()
+    {
+        Sim.OnChange -= HandleSimStateChanged;
+    }
+}

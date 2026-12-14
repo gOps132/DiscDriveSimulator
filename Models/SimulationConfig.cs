@@ -29,6 +29,10 @@ public static class SimulationConfig
     public const int BatteryPerRun = 60;
     public const int MinDropsPerRun = 2;
     public const int MaxDropsPerRun = 3;
+    // Batteries that can be used without pushing BatteryCharge past int.MaxValue.
+    public static int MaxEtherUses(int batteryCharge, int etherBatteries) =>
+        Math.Max(0, Math.Min(etherBatteries, (int.MaxValue - batteryCharge) / BatteryPerRun));
+
     // Choosing the partition costs double a random one.
     public const int MasterCopiesPerTargetedCraft = 6;
     public const int MasterCopiesPerRandomCraft = 3;

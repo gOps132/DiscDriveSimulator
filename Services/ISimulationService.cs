@@ -10,6 +10,10 @@ public interface ISimulationService
     void SetState(SimulationState state);
     SimulationRunResult RunSimulation(int batteryCharge);
     Task<SimulationRunResult> RunSimulationAsync(int batteryCharge, IProgress<double>? progress = null, CancellationToken ct = default);
+    // Uses up to count Ether Batteries, 60 charge each. Returns how many were used.
+    int ConvertEtherBatteries(int count);
+    // Uses up to batteries Ether Batteries and immediately runs one cleanup per battery.
+    Task<SimulationRunResult> AutoCombatAsync(int batteries, IProgress<double>? progress = null, CancellationToken ct = default);
     bool DismantleDisc(Disc disc);
     int DismantleDiscs(IEnumerable<Disc> discs);
     int DismantleNonMatching();

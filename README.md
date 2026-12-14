@@ -15,8 +15,8 @@ Simulate ZZZ drive disc drops and bardic needle for ZZZ.
 
 ### Features
 
-* **Routine Cleanup Simulator**: Test farming runs with battery presets, stage selection, custom substat priority ranking, Min Roll Value (RV) thresholds, and auto-dismantling.
-* **Bardic Needle Tuning Station**: Craft partition-targeted (1–6) or random S-Rank drive discs with interactive socket selection and main stat pool inspection.
+* **Routine Cleanup Simulator**: Pick a stage from the newest-first carousel, run cleanups from Battery Charge or Ether Batteries (auto combat), and tune substat priority, Min Roll Value (RV) and auto-dismantling.
+* **Bardic Needle Tuning Station**: Craft partition-targeted (1–6) or random S-Rank drive discs, with Track Settings showing each set's 2-piece and 4-piece effects.
 * **Drive Disc Storage**: Filter, sort by Crit Value (CV) or Roll Value (RV), lock favorites, and batch dismantle unwanted drops for Hi-Fi Master Copies.
 
 ---
@@ -46,4 +46,4 @@ Navigate to `http://localhost:5063` in your browser.
 ## Credits
 
 Inspired by Artifact Simulation Engine: https://artifact-speculation-engine.vercel.app/
-Assets: https://zenless-zone-zero.fandom.com/wiki/Zenless_Zone_Zero_Wiki
+Assets, set effects and stage intel: https://zenless-zone-zero.fandom.com/wiki/Zenless_Zone_Zero_Wiki (text under CC BY-SA)

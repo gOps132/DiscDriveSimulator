@@ -27,7 +27,7 @@ public class SimulationState
     public List<Disc> Inventory { get; set; } = new();
 
     // Routine Cleanup Settings
-    public string SelectedCleanupStageId { get; set; } = "stage_1";
+    public string SelectedCleanupStageId { get; set; } = RoutineCleanupStage.DefaultId;
     public bool WithDailyCoffee { get; set; } = false;
     public int? TargetCleanupPartition { get; set; } = null; // null = All Partitions
 

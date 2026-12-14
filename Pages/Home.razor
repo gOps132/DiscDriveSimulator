@@ -8,65 +8,55 @@
 
 <PageTitle>Drive Disc Simulator</PageTitle>
 
-<div class="tuning-screen">
-    <!-- Top Header Bar -->
-    <!-- Top Header Bar Component -->
-    <HeaderBar OnOpenStorage="OpenStorageModal" OnReset="ResetInitial" />
+<div class="app-screen @(activeView == AppView.BardicNeedle ? "app-screen--bardic" : "")">
+    <HeaderBar @bind-ActiveView="activeView" OnOpenStorage="OpenStorageModal" OnReset="ResetInitial" />
 
-    <!-- Main Content Area -->
-    <div class="tuning-main-content">
-        <!-- Left Column: Routine Cleanup Console -->
-        <div class="left-station-column">
-            <RoutineCleanupConsole RunSummary="lastRunSummary" OnSimulationCompleted="HandleRoutineCleanupCompleted" />
-        </div>
-
-
-        <!-- Right Column: Bardic Needle Tuning Station -->
-        <BardicNeedleStation SelectedSet="selectedCraftSet"
-                             SelectedPartition="selectedPartition"
-                             SelectedPartitionChanged="OnPartitionChanged"
-                             OnOpenDiscSelector="OpenDiscSelectorModal"
-                             OnDiscsTuned="HandleDiscsTuned"
-                             @ref="bardicNeedleRef" />
-
-
-        
+    @* Both views stay mounted so a cleanup run keeps its progress while the other tab is open. *@
+    <div class="app-view" hidden="@(activeView != AppView.RoutineCleanup)">
+        <RoutineCleanupView @ref="cleanupRef"
+                            IsActive="activeView == AppView.RoutineCleanup"
+                            RunSummary="lastRunSummary"
+                            OnOpenEtherModal="() => showEtherModal = true"
+                            OnSimulationCompleted="HandleRoutineCleanupCompleted" />
+    </div>
+    <div class="app-view" hidden="@(activeView != AppView.BardicNeedle)">
+        <BardicNeedleView @ref="bardicRef"
+                          OnOpenTrackSettings="() => showTrackSettings = true"
+                          OnOpenStorage="OpenStorageModal"
+                          OnDiscsTuned="HandleDiscsTuned" />
     </div>
 
-    <!-- Screen Footer -->
-    <footer class="tuning-footer">
+    <footer class="app-footer">
         <span>UID: CEDRAKE</span>
     </footer>
 </div>
 
-<!-- ==========================================================================
-     "OBTAIN" MODAL POPUP
-     ========================================================================== -->
+<EtherBatteryModal IsOpen="showEtherModal"
+                   OnClose="() => showEtherModal = false"
+                   OnConvert="ConvertEtherBatteries"
+                   OnAutoCombat="AutoCombat" />
+
 <ObtainModal IsOpen="showObtainModal"
              Source="@obtainModalSource"
              Discs="modalDiscs"
-             RunSummary="lastRunSummary"
+             RunSummary="@(obtainModalSource == "ROUTINE" ? lastRunSummary : null)"
              OnClose="CloseObtainModal" />
 
-
-<!-- ==========================================================================
-     STORAGE & INVENTORY MODAL
-     ========================================================================== -->
 <StorageModal IsOpen="showStorageModal" OnClose="CloseStorageModal" />
 
-
-<!-- Disc Set Selector Modal Component -->
-<DiscSetPickerModal IsOpen="showDiscSelectorModal"
-                    CurrentSet="selectedCraftSet"
+<TrackSettingsModal IsOpen="showTrackSettings"
+                    CurrentSet="Sim.State.SelectedCraftSet"
                     OnSelectSet="SelectDiscSet"
-                    OnClose="CloseDiscSelectorModal" />
+                    OnClose="() => showTrackSettings = false" />
 
 
 @code {
     private DotNetObjectReference<Home>? selfRef;
-    private int? selectedPartition = null;
-    private DiscSet selectedCraftSet = DiscSet.SwingJazz;
-    private bool showDiscSelectorModal = false;
+    private AppView activeView = AppView.RoutineCleanup;
+    private RoutineCleanupView? cleanupRef;
+    private BardicNeedleView? bardicRef;
+    private bool showTrackSettings = false;
+    private bool showEtherModal = false;
 
     private bool showObtainModal = false;
     private string obtainModalSource = "ROUTINE";
@@ -98,8 +88,6 @@
         // only refresh when notified. SetState notifies them.
         var savedState = await Storage.LoadStateAsync();
         Sim.SetState(savedState ?? new SimulationState());
-        selectedPartition = Sim.State.SelectedCraftPartition;
-        selectedCraftSet = Sim.State.SelectedCraftSet;
     }
 
     private void HandleSimStateChanged()
@@ -118,13 +106,6 @@
         }
     }
 
-    private BardicNeedleStation? bardicNeedleRef;
-
-    private void OnPartitionChanged(int? partition)
-    {
-        selectedPartition = partition;
-    }
-
     private async Task HandleDiscsTuned(List<Disc> discs)
     {
         modalDiscs = discs;
@@ -134,23 +115,25 @@
     }
 
 
-    private void OpenDiscSelectorModal()
+    private async Task ConvertEtherBatteries(int count)
     {
-        showDiscSelectorModal = true;
+        showEtherModal = false;
+        Sim.ConvertEtherBatteries(count);
+        await SaveState();
     }
 
-    private void CloseDiscSelectorModal()
+    private async Task AutoCombat(int count)
     {
-        showDiscSelectorModal = false;
+        showEtherModal = false;
+        if (cleanupRef != null) await cleanupRef.AutoCombat(count);
     }
 
     private async Task SelectDiscSet(DiscSet set)
     {
-        selectedCraftSet = set;
+        showTrackSettings = false;
         Sim.State.SelectedCraftSet = set;
-        showDiscSelectorModal = false;
-        await SaveState();
         Sim.NotifyStateChanged();
+        await SaveState();
     }
 
     [JSInvokable]
@@ -158,18 +141,17 @@
     {
         if (key == "Escape")
         {
-            if (showDiscSelectorModal) CloseDiscSelectorModal();
+            if (showEtherModal) showEtherModal = false;
+            else if (showTrackSettings) showTrackSettings = false;
             else if (showObtainModal) CloseObtainModal();
             else if (showStorageModal) CloseStorageModal();
         }
         else if (int.TryParse(key, out int num) && num >= 1 && num <= 6)
         {
-            // Partition shortcuts act on the console, which a modal covers.
-            if (showDiscSelectorModal || showObtainModal || showStorageModal) return;
-            if (bardicNeedleRef != null)
-            {
-                await bardicNeedleRef.SelectPartition(num);
-            }
+            // Partition shortcuts belong to the Bardic Needle view, and not under a modal.
+            if (activeView != AppView.BardicNeedle) return;
+            if (showEtherModal || showTrackSettings || showObtainModal || showStorageModal) return;
+            if (bardicRef != null) await bardicRef.SelectPartition(num);
         }
         StateHasChanged();
     }
@@ -194,11 +176,9 @@
     private async Task ResetInitial()
     {
         Sim.Reset();
-        selectedPartition = null;
         Sim.State.SelectedCraftPartition = null;
-        selectedCraftSet = DiscSet.SwingJazz;
         Sim.State.SelectedCraftSet = DiscSet.SwingJazz;
-        Sim.State.SelectedCleanupStageId = "stage_1";
+        Sim.State.SelectedCleanupStageId = RoutineCleanupStage.DefaultId;
         lastRunSummary = null;
         showObtainModal = false;
         showStorageModal = false;
