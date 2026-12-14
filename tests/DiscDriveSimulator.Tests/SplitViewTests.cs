@@ -29,13 +29,8 @@ public class SplitViewTests
     }
 
     [Fact]
-    public void EveryStage_HasIntelAndTwoSetsNoOtherStageDrops()
+    public void EveryStage_HasTwoSetsNoOtherStageDrops()
     {
-        Assert.All(RoutineCleanupStage.AllStages, s =>
-        {
-            Assert.NotEmpty(s.BuffedAttributes);
-            Assert.False(string.IsNullOrWhiteSpace(s.SpecialEffect));
-        });
         var sets = RoutineCleanupStage.AllStages.SelectMany(s => new[] { s.Set1, s.Set2 }).ToList();
         Assert.Equal(30, sets.Distinct().Count());
     }

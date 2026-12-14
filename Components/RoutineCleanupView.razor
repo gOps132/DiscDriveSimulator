@@ -8,137 +8,144 @@
     var availableRuns = Sim.State.BatteryCharge / SimulationConfig.BatteryPerRun;
 }
 
-<div class="cleanup-view">
-    <div class="cleanup-columns">
-        <section class="stage-panel" aria-label="Routine Cleanup stage">
-            <div class="stage-feature" @key="stage.Id">
-                <div class="stage-art">
-                    @foreach (var set in new[] { stage.Set1, stage.Set2 })
-                    {
-                        var effect = DiscSetEffects.For(set);
-                        <article class="stage-set">
-                            <img src="@Disc.GetDiscImagePath(set)" alt="@Disc.FormatSetName(set)" />
-                            <h3>@Disc.FormatSetName(set)</h3>
-                            <p><strong>2-pc</strong> @effect.TwoPiece</p>
-                            <p class="stage-set-four"><strong>4-pc</strong> @effect.FourPiece</p>
-                        </article>
-                    }
-                </div>
-
-                <div class="stage-intel">
-                    <div class="stage-heading">
-                        <h2 class="stage-title">@stage.Name</h2>
-                        <div class="challenge-pill" role="note" aria-label="Challenge Level 60, new">
-                            <span>Challenge Level</span>
-                            <b><em>NEW!</em>Lv. 60</b>
-                        </div>
-                    </div>
-                    <div class="intel-row">
-                        <span>Buffed Attributes</span>
-                        <span class="flex flex-wrap justify-end gap-2">
-                            @foreach (var element in stage.BuffedAttributes)
-                            {
-                                <span class="attribute attribute--@element.ToLowerInvariant()">@element</span>
-                            }
-                        </span>
-                    </div>
-                    <div class="intel-label">Special Effects</div>
-                    <p class="intel-box">@Highlight(stage.SpecialEffect)</p>
-                    <div class="intel-label">Reward Details</div>
-                    <div class="intel-box reward-row">
-                        <span class="reward-icon reward-icon--s"><DiscSlot Set="stage.Set1" ShowPartition="false" Size="64px" /><i>S</i></span>
-                        <span class="reward-icon reward-icon--s"><DiscSlot Set="stage.Set2" ShowPartition="false" Size="64px" /><i>S</i></span>
-                        <span class="reward-icon reward-icon--copy"><img src="assets/Item_Hi-Fi_Master_Copy.webp" alt="Hi-Fi Master Copy" /></span>
-                        <span class="reward-note">2–3 S-Rank Drive Discs per run.<br />Dismantled drops become Hi-Fi Master Copies.</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="stage-carousel">
-                <button type="button" class="carousel-arrow" aria-label="Scroll to newer stages"
-                        @onclick="() => ScrollCarousel(-1)">&#8249;</button>
-                <div class="carousel-track" @ref="carouselTrack">
-                    @foreach (var item in RoutineCleanupStage.NewestFirst)
-                    {
-                        var isSelected = item.Id == stage.Id;
-                        <button type="button" @key="item.Id" id="stage-card-@item.Id"
-                                class="stage-card @(isSelected ? "selected" : "")"
-                                aria-pressed="@(isSelected ? "true" : "false")"
-                                @onclick="() => SelectStage(item.Id)">
-                            <span class="stage-card-title">@item.Name</span>
-                            <span class="stage-card-discs">
-                                <img src="@Disc.GetDiscImagePath(item.Set1)" alt="@Disc.FormatSetName(item.Set1)" />
-                                <img src="@Disc.GetDiscImagePath(item.Set2)" alt="@Disc.FormatSetName(item.Set2)" />
-                            </span>
-                            <span class="stage-card-level">LEVEL <strong>60</strong></span>
-                        </button>
-                    }
-                </div>
-                <button type="button" class="carousel-arrow" aria-label="Scroll to older stages"
-                        @onclick="() => ScrollCarousel(1)">&#8250;</button>
-            </div>
-        </section>
-
-        <aside class="sim-panel" aria-label="Simulator controls">
-            <div class="sim-block">
-                <label class="sim-toggle">
-                    <input type="checkbox" checked="@Sim.State.WithDailyCoffee" @onchange="OnCoffeeToggleChanged" />
-                    <span>With daily coffee (+60/day)</span>
-                </label>
-                <div class="grid grid-cols-4 gap-2">
-                    @foreach (var (label, days) in Presets)
-                    {
-                        <button type="button" class="btn-preset" title="Set Battery Charge to @days day(s) of farming"
-                                @onclick="() => ApplyPreset(days)">
-                            <strong>@label</strong>
-                            <span>@((days * ChargePerDay).ToString("N0"))</span>
-                        </button>
-                    }
-                </div>
-            </div>
-
-            <div class="sim-block">
-                <div class="sim-heading">Target &amp; Substats Priority</div>
-                <div class="grid grid-cols-7 gap-1">
-                    <button type="button"
-                            class="target-part-pill @(Sim.State.TargetCleanupPartition == null ? "active" : "")"
-                            @onclick="() => SetCleanupTargetPartition(null)">All</button>
-                    @for (int p = 1; p <= 6; p++)
-                    {
-                        var part = p;
-                        <button type="button"
-                                class="target-part-pill @(Sim.State.TargetCleanupPartition == part ? "active" : "")"
-                                @onclick="() => SetCleanupTargetPartition(part)">@part</button>
-                    }
-                </div>
-
-                <SubstatFilterPanel Partition="Sim.State.TargetCleanupPartition" />
-            </div>
-
-            <div class="sim-block">
-                @if (RunSummary != null)
+<div class="split-view cleanup-view">
+    <section class="view-panel stage-panel" aria-label="Routine Cleanup stage">
+        <div class="stage-feature" @key="stage.Id">
+            <div class="stage-art">
+                @foreach (var set in new[] { stage.Set1, stage.Set2 })
                 {
-                    <div class="sim-label sim-label--accent">
-                        Last run: @RunSummary.Runs runs · @RunSummary.KeptDiscs.Count kept · avg CV @RunSummary.AverageCv
-                    </div>
+                    var effect = DiscSetEffects.For(set);
+                    <article class="stage-set">
+                        <img src="@Disc.GetDiscImagePath(set)" alt="@Disc.FormatSetName(set)" />
+                        <h3>@Disc.FormatSetName(set)</h3>
+                        <p><strong>2-pc</strong> @effect.TwoPiece</p>
+                        <p class="stage-set-four"><strong>4-pc</strong> @effect.FourPiece</p>
+                    </article>
                 }
-                <dl class="counters">
-                    <div><dt>Runs</dt><dd>@Sim.State.TotalRuns</dd></div>
-                    <div><dt>Spent</dt><dd>@Sim.State.TotalBatterySpent</dd></div>
-                    <div><dt>Drops</dt><dd>@Sim.State.TotalDiscsDropped</dd></div>
-                    <div><dt>Dismantled</dt><dd>@Sim.State.TotalDiscsDismantled</dd></div>
-                </dl>
             </div>
-        </aside>
-    </div>
 
-    <div class="cleanup-footer">
-        <div class="auto-dismantle-pill" role="note"
-             title="Drops below your RV threshold are dismantled as they roll, so only discs worth keeping enter storage.">
-            <span class="auto-dismantle-dot"></span>
-            <span>Auto<br />Dismantle</span>
+            <div class="stage-intel">
+                <div class="stage-heading">
+                    <h2 class="stage-title">@stage.Name</h2>
+                    <div class="challenge-pill" role="note" aria-label="Challenge Level 60, new">
+                        <span>Challenge Level</span>
+                        <b><em>NEW!</em>Lv. 60</b>
+                    </div>
+                </div>
+                <div class="intel-label">Drop Details</div>
+                <dl class="drop-odds">
+                    <div>
+                        <dt>Drop Pool</dt>
+                        <dd>
+                            <span><strong class="buff">50%</strong> @Disc.FormatSetName(stage.Set1)</span>
+                            <span><strong class="buff">50%</strong> @Disc.FormatSetName(stage.Set2)</span>
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>S-Rank Drops</dt>
+                        <dd>@SimulationConfig.MinDropsPerRun–@SimulationConfig.MaxDropsPerRun per run (@SimulationConfig.BatteryPerRun Battery Charge)</dd>
+                    </div>
+                    <div>
+                        <dt>Dismantle Yield</dt>
+                        <dd>+1 Hi-Fi Master Copy per disc</dd>
+                    </div>
+                </dl>
+                <div class="intel-label">Reward Details</div>
+                <div class="intel-box reward-row">
+                    <span class="reward-icon reward-icon--s"><DiscSlot Set="stage.Set1" ShowPartition="false" Size="64px" /><i>S</i></span>
+                    <span class="reward-icon reward-icon--s"><DiscSlot Set="stage.Set2" ShowPartition="false" Size="64px" /><i>S</i></span>
+                    <span class="reward-icon reward-icon--copy"><img src="assets/Item_Hi-Fi_Master_Copy.webp" alt="Hi-Fi Master Copy" /></span>
+                </div>
+            </div>
         </div>
 
+        <div class="stage-carousel">
+            <button type="button" class="carousel-arrow" aria-label="Scroll to newer stages"
+                    @onclick="() => ScrollCarousel(-1)">&#8249;</button>
+            <div class="carousel-track" @ref="carouselTrack">
+                @foreach (var item in RoutineCleanupStage.NewestFirst)
+                {
+                    var isSelected = item.Id == stage.Id;
+                    <button type="button" @key="item.Id" id="stage-card-@item.Id"
+                            class="stage-card @(isSelected ? "selected" : "")"
+                            aria-pressed="@(isSelected ? "true" : "false")"
+                            @onclick="() => SelectStage(item.Id)">
+                        <span class="stage-card-title">@item.Name</span>
+                        <span class="stage-card-discs">
+                            <img src="@Disc.GetDiscImagePath(item.Set1)" alt="@Disc.FormatSetName(item.Set1)" />
+                            <img src="@Disc.GetDiscImagePath(item.Set2)" alt="@Disc.FormatSetName(item.Set2)" />
+                        </span>
+                        <span class="stage-card-level">LEVEL <strong>60</strong></span>
+                    </button>
+                }
+            </div>
+            <button type="button" class="carousel-arrow" aria-label="Scroll to older stages"
+                    @onclick="() => ScrollCarousel(1)">&#8250;</button>
+        </div>
+    </section>
+
+    <aside class="sim-panel" aria-label="Simulator controls">
+        <div class="sim-block">
+            <div class="sim-toggle sim-toggle--locked" role="note">
+                <span class="auto-dismantle-slot" aria-hidden="true"><span class="auto-dismantle-dot"></span></span>
+                <span>Auto Dismantle</span>
+            </div>
+            <p class="sim-label">Always on: drops below Min RV are dismantled for a +1 Master Copy refund each.</p>
+        </div>
+
+        <div class="sim-block">
+            <div class="sim-heading">Substats Priority &amp; RV</div>
+            <div class="grid grid-cols-7 gap-1">
+                <button type="button"
+                        class="target-part-pill @(Sim.State.TargetCleanupPartition == null ? "active" : "")"
+                        @onclick="() => SetCleanupTargetPartition(null)">All</button>
+                @for (int p = 1; p <= 6; p++)
+                {
+                    var part = p;
+                    <button type="button"
+                            class="target-part-pill @(Sim.State.TargetCleanupPartition == part ? "active" : "")"
+                            @onclick="() => SetCleanupTargetPartition(part)">@part</button>
+                }
+            </div>
+
+            <SubstatFilterPanel Partition="Sim.State.TargetCleanupPartition" />
+        </div>
+
+        <div class="sim-block">
+            <div class="sim-heading">Battery Charge Presets</div>
+            <label class="sim-toggle">
+                <input type="checkbox" checked="@Sim.State.WithDailyCoffee" @onchange="OnCoffeeToggleChanged" />
+                <span>With daily coffee (+60/day)</span>
+            </label>
+            <div class="grid grid-cols-4 gap-2">
+                @foreach (var (label, days) in Presets)
+                {
+                    <button type="button" class="btn-preset" title="Set Battery Charge to @days day(s) of farming"
+                            @onclick="() => ApplyPreset(days)">
+                        <strong>@label</strong>
+                        <span>@((days * ChargePerDay).ToString("N0"))</span>
+                    </button>
+                }
+            </div>
+        </div>
+
+        <div class="sim-block">
+            @if (RunSummary != null)
+            {
+                <div class="sim-label sim-label--accent">
+                    Last run: @RunSummary.Runs runs · @RunSummary.KeptDiscs.Count kept · avg CV @RunSummary.AverageCv
+                </div>
+            }
+            <dl class="counters">
+                <div><dt>Runs</dt><dd>@Sim.State.TotalRuns</dd></div>
+                <div><dt>Spent</dt><dd>@Sim.State.TotalBatterySpent</dd></div>
+                <div><dt>Drops</dt><dd>@Sim.State.TotalDiscsDropped</dd></div>
+                <div><dt>Dismantled</dt><dd>@Sim.State.TotalDiscsDismantled</dd></div>
+            </dl>
+        </div>
+    </aside>
+
+    <div class="cleanup-footer">
         <div class="cleanup-actions">
             <div class="action-group">
                 <span class="action-count">
@@ -202,11 +209,6 @@
     private bool isRunning = false;
     private double runProgress = 0;
     private string? runStatus = null;
-
-    // Percentages in stage intel are green, as in the game.
-    private static MarkupString Highlight(string text) => new(
-        System.Text.RegularExpressions.Regex.Replace(
-            System.Net.WebUtility.HtmlEncode(text), @"\d+(\.\d+)?%", "<strong class=\"buff\">$0</strong>"));
 
     protected override void OnInitialized()
     {

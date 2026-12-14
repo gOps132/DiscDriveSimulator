@@ -9,131 +9,111 @@
     var tuning = sequence.IsRunning;
 }
 
-<div class="bardic-view">
-    <div class="bardic-dock">
-        <button type="button" class="dock-btn" @onclick="() => OnOpenStorage.InvokeAsync()">
-            <span class="dock-btn-circle" aria-hidden="true">
-                <svg viewBox="0 0 32 32"><path d="M9 8h11a3 3 0 0 1 3 3v1h-6v8h6v1a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3Zm2 5v6h3v-6Z M20 14h7v4h-7Z" /></svg>
-            </span>
-            <span class="dock-btn-label">Dismantle</span>
-        </button>
-        <button type="button" class="dock-btn" @onclick="() => OnOpenStorage.InvokeAsync()">
-            <span class="dock-btn-circle" aria-hidden="true">
-                <svg viewBox="0 0 32 32"><path d="M16 5a11 11 0 1 1 0 22 11 11 0 0 1 0-22Zm0 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12Zm0 4a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z" fill-rule="evenodd" /></svg>
-            </span>
-            <span class="dock-btn-label">Storage</span>
-        </button>
-    </div>
-
-    <div class="bardic-info">
-        <section class="bardic-card partition-card" aria-label="Partition">
-            @if (partition is int selected)
-            {
-                <div class="partition-detail" @key="selected">
-                <div class="partition-card-title">Partition @selected</div>
-                <div class="partition-card-subtitle">Possible Main Stats:</div>
-                <ul class="partition-stats">
-                    @foreach (var stat in SimulationConfig.MainStatOptionsFor(selected))
-                    {
-                        <li>@Disc.FormatStatName(stat)</li>
-                    }
-                </ul>
-                </div>
-            }
-            else
-            {
-                <div class="partition-empty">EMPTY</div>
-            }
-
-            <div class="orientation">
-                <button type="button" class="zzz-pill-btn" disabled aria-describedby="orientation-note">Orientation</button>
-                <p id="orientation-note" class="orientation-note">
-                    @(partition is >= 1 and <= 3
-                        ? "Main stat is fixed on this partition."
-                        : "Main stat targeting is not simulated yet.")
-                </p>
-            </div>
-        </section>
-
-        <section class="bardic-card set-card" aria-label="Tuning set">
-            <span class="up-badge">100%<small>UP</small></span>
-            <img src="@Disc.GetDiscImagePath(set)" alt="@Disc.FormatSetName(set)" class="set-card-disc" />
-            <div class="set-card-name">@Disc.FormatSetName(set)</div>
-            <button type="button" class="zzz-pill-btn" disabled="@tuning" @onclick="() => OnOpenTrackSettings.InvokeAsync()">Track Settings</button>
-        </section>
-    </div>
-
-    <section class="platter-panel" aria-label="Tuning">
-        <div class="platter-header">
-            <p>Press the number to select a Drive Disc partition</p>
-            <div class="platter-level"><strong>03</strong><span>LEVEL</span></div>
-        </div>
-
-        <div class="platter @(tuning ? "tuning" : "") @(tuning && partition == null ? "tuning--random" : "")">
-            <img src="assets/Equipment_Menu_Screen.webp" alt="" class="platter-bg" />
-            <div class="platter-hub" aria-hidden="true">
-                <div class="hub-record"></div>
-            </div>
-            <span class="platter-driver">DRIVER</span>
-            @for (int i = 1; i <= 6; i++)
-            {
-                var number = i;
-                var isSelected = partition == number;
-                <button type="button"
-                        class="socket-node socket-@number @(isSelected ? "selected" : "")"
-                        title="Partition @number" aria-label="Partition @number"
-                        aria-pressed="@(isSelected ? "true" : "false")"
-                        @onclick="() => SelectPartition(number)">
-                    <span class="socket-label">@(isSelected ? "+" : number.ToString())</span>
-                </button>
-            }
-            @if (tuning)
-            {
-                <div class="platter-fx" aria-hidden="true">
-                    <div class="fx-scan"></div>
-                    <div class="fx-flare"></div>
-                </div>
-                <button type="button" class="platter-skip" @onclick="SkipTuning">
-                    <span>Tap to skip</span>
-                    <span class="sr-only">tuning animation</span>
-                </button>
-            }
-        </div>
-        <p class="sr-only" role="status">@(tuning ? "Tuning" : "")</p>
-
-        <div class="platter-footer">
-            <p class="platter-notice">
-                Guaranteed S-Rank Drive Disc for @(partition.HasValue ? "the selected partition" : "a random partition")
-            </p>
-            <div class="tune-row">
-                @foreach (var count in TuneCounts)
+<div class="split-view bardic-view">
+    <div class="view-panel bardic-stage">
+        <div class="bardic-info">
+            <section class="bardic-card partition-card" aria-label="Partition">
+                @if (partition is int selected)
                 {
-                    <button type="button" class="btn-tune"
-                            disabled="@(tuning || Sim.State.HiFiMasterCopies < TuneCost(count))"
-                            aria-label="@($"{(partition.HasValue ? $"Tune Partition {partition}" : "Tune")} × {count:00} for {TuneCost(count)} Master Copies")"
-                            @onclick="() => TunePartition(count)">
-                        <span class="tune-cost">
-                            <img src="assets/Item_Hi-Fi_Master_Copy.webp" alt="Master Copies" />
-                            @TuneCost(count)
-                        </span>
-                        <span class="tune-label">
-                            @if (partition.HasValue)
-                            {
-                                <span>Tune Partition<sub>@partition</sub></span>
-                            }
-                            else
-                            {
-                                <span>Tune</span>
-                            }
-                            <span>× @count.ToString("00")</span>
-                        </span>
+                    <div class="partition-detail" @key="selected">
+                    <div class="partition-card-title">Partition @selected</div>
+                    <div class="partition-card-subtitle">Possible Main Stats:</div>
+                    <ul class="partition-stats">
+                        @foreach (var stat in SimulationConfig.MainStatOptionsFor(selected))
+                        {
+                            <li>@Disc.FormatStatName(stat)</li>
+                        }
+                    </ul>
+                    </div>
+                }
+                else
+                {
+                    <div class="partition-empty">EMPTY</div>
+                }
+
+                <div class="orientation">
+                    <button type="button" class="zzz-pill-btn" disabled aria-describedby="orientation-note">Orientation</button>
+                    <p id="orientation-note" class="orientation-note">
+                        @(partition is >= 1 and <= 3
+                            ? "Main stat is fixed on this partition."
+                            : "Main stat targeting is not simulated yet.")
+                    </p>
+                </div>
+            </section>
+
+            <section class="bardic-card set-card" aria-label="Tuning set">
+                <span class="up-badge">100%<small>UP</small></span>
+                <img src="@Disc.GetDiscImagePath(set)" alt="@Disc.FormatSetName(set)" class="set-card-disc" />
+                <div class="set-card-name">@Disc.FormatSetName(set)</div>
+                <button type="button" class="zzz-pill-btn" disabled="@tuning" @onclick="() => OnOpenTrackSettings.InvokeAsync()">Track Settings</button>
+            </section>
+        </div>
+
+        <section class="platter-panel" aria-label="Tuning">
+            <div class="platter-header">
+                <p>Press the number to select a Drive Disc partition</p>
+                <div class="platter-level"><strong>03</strong><span>LEVEL</span></div>
+            </div>
+
+            <div class="platter @(tuning ? "tuning" : "") @(tuning && partition == null ? "tuning--random" : "")">
+                <img src="assets/Equipment_Menu_Screen.webp" alt="" class="platter-bg" />
+                <div class="platter-hub" aria-hidden="true">
+                    <div class="hub-record"></div>
+                </div>
+                <span class="platter-driver">DRIVER</span>
+                @for (int i = 1; i <= 6; i++)
+                {
+                    var number = i;
+                    var isSelected = partition == number;
+                    <button type="button"
+                            class="socket-node socket-@number @(isSelected ? "selected" : "")"
+                            title="Partition @number" aria-label="Partition @number"
+                            aria-pressed="@(isSelected ? "true" : "false")"
+                            @onclick="() => SelectPartition(number)">
+                        <span class="socket-label">@(isSelected ? "+" : number.ToString())</span>
+                    </button>
+                }
+                @if (tuning)
+                {
+                    <div class="platter-fx" aria-hidden="true">
+                        <div class="fx-scan"></div>
+                        <div class="fx-flare"></div>
+                    </div>
+                    <button type="button" class="platter-skip" @onclick="SkipTuning">
+                        <span>Tap to skip</span>
+                        <span class="sr-only">tuning animation</span>
                     </button>
                 }
             </div>
-        </div>
-    </section>
+            <p class="sr-only" role="status">@(tuning ? "Tuning" : "")</p>
 
-    <aside class="sim-panel bardic-filter" aria-label="Filter and RV">
+            <div class="platter-footer">
+                <p class="platter-notice">
+                    Guaranteed S-Rank Drive Disc for @(partition.HasValue ? "the selected partition" : "a random partition")
+                </p>
+                <div class="tune-row">
+                    @foreach (var count in TuneCounts)
+                    {
+                        <button type="button" class="btn-tune"
+                                disabled="@(tuning || Sim.State.HiFiMasterCopies < TuneCost(count))"
+                                aria-label="@($"{(partition.HasValue ? $"Tune Partition {partition}" : "Tune")} × {count:00} for {TuneCost(count)} Master Copies")"
+                                @onclick="() => TunePartition(count)">
+                            <span class="tune-cost">
+                                <img src="assets/Item_Hi-Fi_Master_Copy.webp" alt="Master Copies" />
+                                @TuneCost(count)
+                            </span>
+                            <span class="tune-label">
+                                <span>@(partition.HasValue ? $"Tune Partition {partition}" : "Tune")</span>
+                                <span>× @count.ToString("00")</span>
+                            </span>
+                        </button>
+                    }
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <aside class="sim-panel" aria-label="Filter and RV">
         <div class="sim-block">
             <label class="sim-toggle">
                 <input type="checkbox" checked="@Sim.State.AutoDismantleOnCraft" @onchange="OnAutoDismantleChanged" />
@@ -164,7 +144,6 @@
 
 @code {
     [Parameter] public EventCallback OnOpenTrackSettings { get; set; }
-    [Parameter] public EventCallback OnOpenStorage { get; set; }
     [Parameter] public EventCallback<SimulationRunResult> OnDiscsTuned { get; set; }
     [Parameter] public SimulationRunResult? LastTune { get; set; }
 

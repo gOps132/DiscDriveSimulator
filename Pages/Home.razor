@@ -22,7 +22,6 @@
     <div class="app-view" hidden="@(activeView != AppView.BardicNeedle)">
         <BardicNeedleView @ref="bardicRef"
                           OnOpenTrackSettings="() => showTrackSettings = true"
-                          OnOpenStorage="OpenStorageModal"
                           OnDiscsTuned="HandleDiscsTuned"
                           LastTune="lastTuneSummary" />
     </div>
