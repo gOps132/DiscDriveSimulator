@@ -29,6 +29,7 @@
 
     <footer class="app-footer">
         <span>UID: CEDRAKE</span>
+        <span class="signal-bars" aria-hidden="true"><i></i><i></i><i></i></span>
     </footer>
 </div>
 
@@ -74,7 +75,7 @@
         if (total > 0)
         {
             obtainModalSource = "ROUTINE";
-            modalDiscs = result.KeptDiscs.Count > 0 ? result.KeptDiscs : result.GeneratedDiscs;
+            modalDiscs = ObtainSummary.DiscsFor(result);
             showObtainModal = true;
         }
         // No SaveState here — RoutineCleanupConsole already saved after compute.
@@ -113,7 +114,7 @@
     private void HandleDiscsTuned(SimulationRunResult result)
     {
         lastTuneSummary = result;
-        modalDiscs = result.KeptDiscs;
+        modalDiscs = ObtainSummary.DiscsFor(result);
         obtainModalSource = "TUNING";
         showObtainModal = true;
     }
@@ -145,7 +146,8 @@
     {
         if (key == "Escape")
         {
-            if (showEtherModal) showEtherModal = false;
+            if (bardicRef?.IsTuning == true) bardicRef.SkipTuning();
+            else if (showEtherModal) showEtherModal = false;
             else if (showTrackSettings) showTrackSettings = false;
             else if (showObtainModal) CloseObtainModal();
             else if (showStorageModal) CloseStorageModal();
@@ -179,6 +181,7 @@
 
     private async Task ResetInitial()
     {
+        bardicRef?.CancelTuning();
         Sim.Reset();
         Sim.State.SelectedCraftPartition = null;
         Sim.State.SelectedCraftSet = DiscSet.SwingJazz;

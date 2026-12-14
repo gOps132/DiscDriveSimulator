@@ -37,27 +37,38 @@
     place-items: center;
     width: 4.2rem;
     height: 4.2rem;
-    border: 4px solid #050506;
+    border: 3px solid #333;
     border-radius: 50%;
-    background: #1b1c20;
+    background: var(--taste-dots), var(--taste-well);
+    box-shadow: 0 0 0 3px #000;
 }
 
 .dock-btn:hover .dock-btn-circle {
-    border-color: #f7e600;
+    border-color: var(--taste-accent);
 }
 
-.dock-btn-circle img {
-    width: 2.2rem;
-    height: 2.2rem;
-    object-fit: contain;
+.dock-btn-circle svg {
+    width: 2.9rem;
+    height: 2.9rem;
+    padding: 0.35rem;
+    border-radius: 50%;
+    background: #0998cd;
+    fill: #fff;
+}
+
+.dock-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
 }
 
 .dock-btn-label {
     margin-top: -0.5rem;
     padding: 0 0.7rem;
     border-radius: 999px;
-    background: #050506;
-    font-weight: 900;
+    background: var(--taste-ground);
+    font-size: 0.85rem;
+    font-weight: 800;
+    font-style: italic;
 }
 
 .bardic-info {
@@ -69,10 +80,9 @@
 }
 
 .bardic-card {
-    border: 3px solid #050506;
     border-radius: 1.25rem;
-    background: rgba(12, 12, 14, 0.82);
-    box-shadow: 0 0 0 1px #33353c;
+    background: var(--taste-dots), rgba(13, 13, 13, 0.86);
+    box-shadow: var(--taste-rim);
 }
 
 .partition-card {
@@ -89,9 +99,23 @@
 }
 
 .partition-card-subtitle {
-    font-size: 1.15rem;
-    font-weight: 900;
+    font-size: 0.99rem;
+    font-weight: 800;
     line-height: 1.1;
+}
+
+.partition-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    animation: partition-in 0.25s var(--taste-ease);
+}
+
+@keyframes partition-in {
+    from {
+        opacity: 0;
+        transform: translateY(0.4rem);
+    }
 }
 
 .partition-stats {
@@ -101,13 +125,14 @@
 }
 
 .partition-empty {
+    animation: partition-in 0.25s var(--taste-ease);
     margin: auto 0;
     padding: 0.2rem;
     border-radius: 999px;
     background: #050506;
     color: #6b6e76;
-    font-size: 1.15rem;
-    font-weight: 900;
+    font-size: 0.99rem;
+    font-weight: 800;
     text-align: center;
 }
 
@@ -119,7 +144,7 @@
 }
 
 .orientation-note {
-    font-size: 0.75rem;
+    font-size: 0.68rem;
     font-weight: 700;
     color: #7c7f88;
     text-align: center;
@@ -144,8 +169,8 @@
     width: 100%;
     border-radius: 999px;
     background: #050506;
-    font-size: 1.15rem;
-    font-weight: 900;
+    font-size: 0.99rem;
+    font-weight: 800;
     text-align: center;
 }
 
@@ -160,10 +185,9 @@
     gap: 0.75rem;
     min-width: 0;
     padding: 0.75rem;
-    border: 3px solid #050506;
     border-radius: 1.5rem;
-    background: #1a1b1f;
-    box-shadow: 0 0 0 1px #3a3c43, 0 12px 30px rgba(0, 0, 0, 0.6);
+    background: var(--taste-dots), var(--taste-panel);
+    box-shadow: var(--taste-rim), 0 16px 36px rgba(0, 0, 0, 0.65);
 }
 
 .platter-header {
@@ -172,13 +196,13 @@
     gap: 0.5rem;
     padding: 0.35rem 0.4rem 0.35rem 1rem;
     border-radius: 999px;
-    background: #050506;
+    background: var(--taste-ground);
 }
 
 .platter-header p {
     flex: 1;
-    font-size: 1.15rem;
-    font-weight: 900;
+    font-size: 0.99rem;
+    font-weight: 800;
     line-height: 1.1;
     text-align: center;
 }
@@ -196,12 +220,12 @@
 }
 
 .platter-level strong {
-    font-size: 1.25rem;
+    font-size: 1.07rem;
 }
 
 .platter-level span {
     font-size: 0.55rem;
-    font-weight: 900;
+    font-weight: 800;
     color: #8b8f99;
 }
 
@@ -213,6 +237,7 @@
     aspect-ratio: 870 / 778;
     margin: auto;
     container-type: inline-size;
+    isolation: isolate;
 }
 
 .platter-bg {
@@ -227,13 +252,57 @@
     top: 18%;
     left: 50%;
     transform: translate(-50%, -50%);
-    font-size: 2.2cqw;
-    font-weight: 900;
-    color: #8b8f99;
+    padding: 0.1cqw 1.6cqw;
+    border: 1px solid #39393e;
+    border-radius: 999px;
+    background: #111;
+    font-size: 2.1cqw;
+    font-weight: 800;
+    color: var(--taste-ink-soft);
+}
+
+/* The record in the W-ENGINE well: machined rings, a cross and two light wedges. */
+.platter-hub {
+    position: absolute;
+    left: 50%;
+    top: 49.9%;
+    width: 27%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 0 0.9cqw #050505, inset 0 0 0 1px #777;
+}
+
+.hub-record {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+        conic-gradient(from 20deg, rgba(255, 255, 255, 0.14), transparent 14% 50%, rgba(255, 255, 255, 0.08), transparent 64%),
+        radial-gradient(circle, #444 0 31%, transparent 31.5%),
+        repeating-radial-gradient(circle, rgba(0, 0, 0, 0.25) 0 1px, transparent 1px 1.1cqw),
+        radial-gradient(circle, #4a4a4a 0 70%, #5c5c5c 71%);
+}
+
+.hub-record::before,
+.hub-record::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 36%;
+    height: 4%;
+    background: #777;
+    transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.hub-record::after {
+    transform: translate(-50%, -50%) rotate(-45deg);
 }
 
 .socket-node {
     position: absolute;
+    z-index: 1;
     width: 23%;
     aspect-ratio: 1;
     display: grid;
@@ -245,26 +314,166 @@
     cursor: pointer;
 }
 
+/* Concentric grooves machined into each socket. */
+.socket-node::before {
+    content: "";
+    position: absolute;
+    inset: 9%;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow:
+        0 0 0 0.5cqw rgba(0, 0, 0, 0.55),
+        inset 0 0 0 1.8cqw rgba(0, 0, 0, 0.3),
+        inset 0 0 0 calc(1.8cqw + 1px) rgba(255, 255, 255, 0.08);
+    pointer-events: none;
+}
+
 .socket-node:hover {
-    border-color: rgba(255, 255, 255, 0.3);
+    border-color: rgba(255, 255, 255, 0.35);
 }
 
 .socket-label {
-    font-size: 9cqw;
-    font-weight: 900;
+    position: relative;
+    font-size: 8.4cqw;
+    font-weight: 800;
     line-height: 1;
-    color: #5c5f67;
+    color: #66666d;
 }
 
 .socket-node.selected {
-    border: 0.4rem solid #7ba312;
-    background: #050506;
-    box-shadow: 0 0 18px rgba(150, 200, 30, 0.55);
+    border: 1.6cqw solid #566e00;
+    background: #000;
+    box-shadow: 0 0 3.5cqw rgba(158, 232, 0, 0.55), inset 0 0 1.5cqw rgba(158, 232, 0, 0.35);
+    animation: socket-lock 0.4s var(--taste-ease);
+}
+
+.socket-node.selected::before {
+    display: none;
 }
 
 .socket-node.selected .socket-label {
-    color: #a6d92a;
-    font-size: 11cqw;
+    color: var(--taste-lime);
+    font-size: 13cqw;
+    font-weight: 700;
+}
+
+@keyframes socket-lock {
+    0% {
+        transform: translate(-50%, -50%) scale(1.22);
+        box-shadow: 0 0 9cqw var(--taste-lime);
+    }
+    60% {
+        transform: translate(-50%, -50%) scale(0.96);
+    }
+}
+
+/* ---- Tuning sequence, 750ms: spin up, scan, gold flare ---- */
+.tuning .hub-record {
+    animation: hub-spin 0.75s cubic-bezier(.55, 0, .35, 1) both;
+}
+
+.platter-fx {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.fx-scan,
+.fx-flare {
+    position: absolute;
+    left: 50%;
+    top: 49.9%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    translate: -50% -50%;
+    opacity: 0;
+}
+
+/* A stylus beam sweeping the sockets. */
+.fx-scan {
+    width: 92%;
+    background: conic-gradient(transparent 0 76%, rgba(158, 232, 0, 0.34) 99%, #f0ffc0 99.4% 100%);
+    mask: radial-gradient(circle, transparent 0 17%, #000 18%);
+    animation: fx-scan 0.55s 0.1s linear both;
+}
+
+.fx-flare {
+    width: 62%;
+    border: 1.4cqw solid #ffc21c;
+    box-shadow: 0 0 6cqw 2cqw rgba(255, 181, 0, 0.75), inset 0 0 6cqw rgba(255, 181, 0, 0.75);
+    animation: fx-flare 0.33s 0.42s ease-out both;
+}
+
+/* The beam comes to rest on the chosen socket; a random tune lights each socket in turn. */
+.tuning .socket-node.selected {
+    animation: socket-charge 0.25s 0.2s ease-in-out 2 alternate;
+}
+
+.tuning--random .socket-node {
+    animation: socket-ping 0.3s ease-in-out;
+}
+
+.tuning--random .socket-6 { animation-delay: 0.1s; }
+.tuning--random .socket-5 { animation-delay: 0.18s; }
+.tuning--random .socket-4 { animation-delay: 0.26s; }
+.tuning--random .socket-3 { animation-delay: 0.34s; }
+.tuning--random .socket-2 { animation-delay: 0.42s; }
+.tuning--random .socket-1 { animation-delay: 0.02s; }
+
+.platter-skip {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding: 0.25rem;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.platter-skip span:first-child {
+    padding: 0.1rem 0.7rem;
+    border-radius: 999px;
+    background: var(--taste-ground);
+    color: var(--taste-ink-soft);
+    font-size: 0.7rem;
+    font-weight: 800;
+    font-style: italic;
+}
+
+@keyframes hub-spin {
+    to {
+        transform: rotate(1080deg);
+    }
+}
+
+@keyframes fx-scan {
+    0% { opacity: 0; rotate: 0deg; }
+    15%, 80% { opacity: 1; }
+    100% { opacity: 0; rotate: 360deg; }
+}
+
+@keyframes fx-flare {
+    0% { opacity: 0; scale: 0.35; }
+    35% { opacity: 1; }
+    100% { opacity: 0.15; scale: 1.5; }
+}
+
+@keyframes socket-charge {
+    to {
+        border-color: var(--taste-lime);
+        box-shadow: 0 0 9cqw var(--taste-lime), inset 0 0 4cqw var(--taste-lime);
+    }
+}
+
+@keyframes socket-ping {
+    50% {
+        border-color: var(--taste-lime);
+        box-shadow: 0 0 6cqw rgba(158, 232, 0, 0.8);
+    }
 }
 
 .socket-1 { left: 29.2%; top: 17.7%; }
@@ -304,7 +513,7 @@
     justify-content: center;
     align-items: center;
     gap: 0.35rem;
-    font-weight: 900;
+    font-weight: 800;
 }
 
 .tune-cost img {
@@ -314,17 +523,32 @@
 }
 
 .tune-label {
-    padding: 0.5rem 0.25rem;
-    border: 2px solid #3a3c43;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.3rem;
+    min-height: 2.75rem;
+    padding: 0.35rem 0.25rem;
+    border: 3px solid #333;
     border-radius: 999px;
-    background: #0d0d0f;
-    font-size: 1.1rem;
-    font-weight: 900;
+    background: var(--taste-dots), var(--taste-well);
+    font-size: 0.95rem;
+    font-weight: 800;
     font-style: italic;
 }
 
+.tune-label sub {
+    margin-left: 0.15rem;
+    font-size: 0.7em;
+    line-height: 0;
+}
+
+.btn-tune:active:not(:disabled) {
+    transform: scale(0.98);
+}
+
 .btn-tune:hover:not(:disabled) .tune-label {
-    border-color: #f7e600;
+    border-color: var(--taste-accent);
 }
 
 .btn-tune:disabled {
@@ -359,11 +583,13 @@
 
 @media (max-width: 640px) {
     .platter-header p {
-        font-size: 0.95rem;
+        font-size: 0.8rem;
     }
 
     .tune-label {
-        font-size: 0.9rem;
+        flex-wrap: wrap;
+        column-gap: 0.3rem;
+        font-size: 0.8rem;
     }
 
     .set-card-disc {

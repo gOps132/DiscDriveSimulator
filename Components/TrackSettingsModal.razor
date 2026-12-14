@@ -4,13 +4,11 @@
     var matches = FilteredSets.ToList();
 
     <div class="modal-backdrop-overlay" @onclick="() => OnClose.InvokeAsync()">
-        <div class="zzz-modal-window track-modal" data-watermark="TRACK" role="dialog" aria-modal="true"
+        <div class="zzz-modal-window track-modal" data-watermark="TRACK SETTINGS" role="dialog" aria-modal="true"
              aria-label="Track Settings" @onclick:stopPropagation="true">
             <div class="zzz-modal-header">
                 <div class="zzz-modal-title">Track Settings</div>
-                <button type="button" class="zzz-close-btn" title="Close" @onclick="() => OnClose.InvokeAsync()">
-                    <img src="assets/IconCancel.png" alt="Close" />
-                </button>
+                <CloseButton OnClick="OnClose" />
             </div>
 
             <div class="track-banner">Select Tuning Orientation to increase output probability to 100%</div>

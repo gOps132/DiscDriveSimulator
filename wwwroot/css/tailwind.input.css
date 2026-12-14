@@ -4,7 +4,7 @@
 @import "tailwindcss/utilities.css";
 
 @theme {
-  --font-display: "Barlow Semi Condensed", "Impact", "Arial Black", sans-serif;
+  --font-display: "Poppins", "Segoe UI", system-ui, sans-serif;
   --color-rarity: #f2a900;
   --color-abyss: #0c0d10;
   --color-panel: #1c1c1c;

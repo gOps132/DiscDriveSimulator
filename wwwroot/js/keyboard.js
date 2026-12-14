@@ -23,3 +23,7 @@ window.appCarousel = {
         if (card) track.scrollLeft = card.offsetLeft - (track.clientWidth - card.offsetWidth) / 2;
     }
 };
+
+window.appMotion = {
+    reduced: () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+};

@@ -10,7 +10,7 @@
 
 /* Streamlined Semi-Transparent Filter & Action Toolbar */
 .storage-toolbar {
-    background: rgba(20, 22, 28, 0.75);
+    background: rgba(13, 13, 13, 0.82);
     backdrop-filter: blur(8px);
     border: 0.0625rem solid #252834;
     border-radius: 0.75rem;
@@ -20,7 +20,7 @@
     gap: 0.6rem;
     position: relative;
     z-index: 1;
-    font-family: 'Barlow Semi Condensed', sans-serif;
+    font-family: var(--taste-sans);
 }
 
 .storage-filters-row {
@@ -38,7 +38,7 @@
 
 .filter-label {
     color: #8b92a0;
-    font-size: 0.85rem;
+    font-size: 0.73rem;
     font-weight: 800;
     text-transform: uppercase;
     margin-right: 0.2rem;
@@ -51,23 +51,23 @@
     color: #d1d5db;
     border-radius: 0.375rem;
     padding: 0.25rem 0.65rem;
-    font-size: 0.85rem;
+    font-size: 0.73rem;
     font-weight: 800;
     cursor: pointer;
-    font-family: 'Barlow Semi Condensed', sans-serif;
+    font-family: var(--taste-sans);
     transition: all 0.12s ease;
 }
 
 .filter-pill:hover {
-    border-color: #f2a900;
+    border-color: var(--taste-accent);
     color: #ffffff;
 }
 
 .filter-pill.active {
-    background: #f2a900;
+    background: var(--taste-accent);
     color: #0c0d10;
-    border-color: #f2a900;
-    font-weight: 900;
+    border-color: var(--taste-accent);
+    font-weight: 800;
 }
 
 .storage-select {
@@ -76,9 +76,9 @@
     color: #ffffff;
     border-radius: 0.375rem;
     padding: 0.25rem 0.65rem;
-    font-size: 0.85rem;
+    font-size: 0.73rem;
     font-weight: 800;
-    font-family: 'Barlow Semi Condensed', sans-serif;
+    font-family: var(--taste-sans);
     cursor: pointer;
 }
 
@@ -101,9 +101,9 @@
     color: #e5e7eb;
     border-radius: 0.375rem;
     padding: 0.3rem 0.75rem;
-    font-size: 0.85rem;
+    font-size: 0.73rem;
     font-weight: 800;
-    font-family: 'Barlow Semi Condensed', sans-serif;
+    font-family: var(--taste-sans);
     cursor: pointer;
     transition: background 0.12s ease, border-color 0.12s ease;
 }
@@ -124,9 +124,9 @@
     color: #ffffff;
     border-radius: 0.375rem;
     padding: 0.35rem 0.85rem;
-    font-size: 0.85rem;
+    font-size: 0.73rem;
     font-weight: 800;
-    font-family: 'Barlow Semi Condensed', sans-serif;
+    font-family: var(--taste-sans);
     cursor: pointer;
     transition: all 0.15s ease;
 }
@@ -191,7 +191,7 @@
     cursor: pointer;
     position: relative;
     transition: all 0.15s ease;
-    font-family: 'Barlow Semi Condensed', sans-serif;
+    font-family: var(--taste-sans);
 }
 
 .storage-disc-card:hover {
@@ -200,7 +200,7 @@
 }
 
 .storage-disc-card.inspected {
-    border-color: #f2a900;
+    border-color: var(--taste-accent);
     background: #1c1e27;
 }
 
@@ -238,7 +238,7 @@
     width: 1.15rem;
     height: 1.15rem;
     cursor: pointer;
-    accent-color: #f2a900;
+    accent-color: var(--taste-accent);
 }
 
 .disc-batch-checkbox:disabled {
@@ -253,7 +253,7 @@
 }
 
 .disc-card-mainstat {
-    font-size: 0.85rem;
+    font-size: 0.73rem;
     font-weight: 800;
     color: #e5e7eb;
     text-align: center;
@@ -274,8 +274,8 @@
 .score-cv-chip {
     background: rgba(244, 63, 94, 0.2);
     color: #fb7185;
-    font-size: 0.72rem;
-    font-weight: 900;
+    font-size: 0.68rem;
+    font-weight: 800;
     padding: 0.1rem 0.35rem;
     border-radius: 0.25rem;
 }
@@ -283,8 +283,8 @@
 .score-rv-chip {
     background: rgba(34, 197, 94, 0.2);
     color: #4ade80;
-    font-size: 0.72rem;
-    font-weight: 900;
+    font-size: 0.68rem;
+    font-weight: 800;
     padding: 0.1rem 0.35rem;
     border-radius: 0.25rem;
 }
@@ -298,7 +298,7 @@
     justify-content: center;
     gap: 0.75rem;
     color: #6b7280;
-    font-family: 'Barlow Semi Condensed', sans-serif;
+    font-family: var(--taste-sans);
 }
 
 .empty-icon {
@@ -308,13 +308,13 @@
 }
 
 .empty-text {
-    font-size: 1.35rem;
-    font-weight: 900;
+    font-size: 1.16rem;
+    font-weight: 800;
     color: #9ca3af;
 }
 
 .empty-sub {
-    font-size: 0.95rem;
+    font-size: 0.82rem;
     font-weight: 700;
     color: #6b7280;
 }
@@ -350,7 +350,7 @@
     flex-direction: column;
     align-items: center;
     gap: 0.1rem;
-    font-size: 0.72rem;
+    font-size: 0.68rem;
     font-weight: 700;
     color: #d4d4d8;
 }
@@ -366,8 +366,8 @@
     border: 1px solid #3d414d;
     border-radius: 8px;
     color: #ffffff;
-    font-size: 1.1rem;
-    font-weight: 900;
+    font-size: 0.95rem;
+    font-weight: 800;
     line-height: 1;
     padding: 0.3rem 0.65rem;
     cursor: pointer;

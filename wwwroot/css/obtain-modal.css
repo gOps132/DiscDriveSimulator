@@ -28,12 +28,12 @@
 }
 
 .obtain-subtitle {
-    font-size: 1.15rem;
-    font-weight: 900;
-    color: #ffffff;
+    color: var(--taste-ink-soft);
+    font-size: 0.99rem;
+    font-weight: 800;
     margin-bottom: 0.85rem;
     letter-spacing: 0.01em;
-    font-family: 'Barlow Semi Condensed', sans-serif;
+    font-family: var(--taste-sans);
 }
 
 .obtain-disc-grid {
@@ -43,7 +43,7 @@
     max-height: 520px;
     overflow-y: auto;
     overflow-x: hidden;
-    padding: 0.35rem 0.45rem;
+    padding: 0.6rem;
     align-content: start;
 }
 
@@ -53,9 +53,33 @@
     border: 2px dashed #34363d;
     border-radius: 1rem;
     color: #c4c7cf;
-    font-size: 1.05rem;
+    font-size: 0.9rem;
     font-weight: 800;
     text-align: center;
+}
+
+.obtain-cap {
+    margin-bottom: 0.85rem;
+    padding: 0.6rem 1rem;
+    border-radius: 999px;
+    background: var(--taste-accent);
+    color: #000;
+    font-size: 0.85rem;
+    font-weight: 800;
+    text-align: center;
+}
+
+/* Rewards pop in one after another. "backwards" leaves hover free to move them afterwards. */
+.obtain-disc-grid .s-rank-disc-card {
+    animation: reward-pop 0.32s var(--taste-ease) backwards;
+    animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+@keyframes reward-pop {
+    from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.7);
+    }
 }
 
 .s-rank-disc-card {
@@ -76,12 +100,12 @@
 }
 
 .obtain-item-qty {
-    font-size: 0.95rem;
-    font-weight: 900;
+    font-size: 0.82rem;
+    font-weight: 800;
     color: #ffffff;
     text-align: center;
     line-height: 1;
-    font-family: 'Barlow Semi Condensed', sans-serif;
+    font-family: var(--taste-sans);
 }
 
 /* Responsive */
@@ -104,4 +128,11 @@
         /* Fit as many columns as the 80px disc slots allow; six would overlap on phones. */
         grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
     }
+}
+.zzz-modal-counts-sub {
+    flex-wrap: wrap;
+}
+
+.zzz-modal-counts-sub span {
+    white-space: nowrap;
 }

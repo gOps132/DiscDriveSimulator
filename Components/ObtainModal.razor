@@ -18,7 +18,7 @@
     var (rangeStart, rangeEnd) = PagerState.RangeLabel(Discs.Count, currentPage);
 
     <div class="modal-backdrop-overlay obtain-backdrop" @onclick="Close">
-        <div class="zzz-modal-window obtain-modal-window" data-watermark="@Source" @onclick:stopPropagation="true">
+        <div class="zzz-modal-window obtain-modal-window" data-watermark="OBTAIN" @onclick:stopPropagation="true">
             <div class="zzz-modal-header">
                 <div class="zzz-modal-title-group">
                     <div class="zzz-modal-title">Obtain</div>
@@ -35,15 +35,17 @@
                         </div>
                     }
                 </div>
-                <button type="button" class="zzz-close-btn" @onclick="Close" title="Close">
-                    <img src="assets/IconCancel.png" alt="Close" />
-                </button>
+                <CloseButton OnClick="Close" />
             </div>
 
             <div class="obtain-body grid w-full">
                 <!-- Left 6-Column Disc Grid Section -->
                 <div class="obtain-left-section flex min-h-0 flex-col overflow-hidden">
                     <div class="obtain-subtitle">Use @(RunSummary?.Runs ?? 1) times to obtain:</div>
+                    @if (ObtainSummary.CapNote(RunSummary) is string capNote)
+                    {
+                        <p class="obtain-cap" role="status">@capNote</p>
+                    }
                     @if (Discs.Count == 0 && RunSummary?.DismantledCount > 0)
                     {
                         <p class="obtain-empty" role="status">
@@ -52,13 +54,14 @@
                         </p>
                     }
                     <div class="obtain-disc-grid grid content-start overflow-x-hidden overflow-y-auto">
-                        @foreach (var disc in pageDiscs)
+                        @foreach (var (disc, index) in pageDiscs.Select((d, i) => (d, i)))
                         {
                             var isSelected = inspectedDisc?.Id == disc.Id;
                             var record = RunSummary?.DropRecords.FirstOrDefault(r => r.Disc != null && r.Disc.Id == disc.Id);
                             var isDismantled = record != null && !record.IsKept;
                             <div class="s-rank-disc-card flex cursor-pointer flex-col items-center @(isSelected ? "selected" : "")"
                                  @key="disc.Id"
+                                 style="--i: @Math.Min(index, 17)"
                                  @onclick="() => SelectDisc(disc)">
                                 <DiscSlot Disc="disc" IsSelected="isSelected" IsDismantled="isDismantled" Size="80px" />
                                 <span class="obtain-item-qty text-center font-display text-sm leading-none font-black text-white">1</span>

@@ -11,7 +11,7 @@
 <div class="cleanup-view">
     <div class="cleanup-columns">
         <section class="stage-panel" aria-label="Routine Cleanup stage">
-            <div class="stage-feature">
+            <div class="stage-feature" @key="stage.Id">
                 <div class="stage-art">
                     @foreach (var set in new[] { stage.Set1, stage.Set2 })
                     {
@@ -26,7 +26,13 @@
                 </div>
 
                 <div class="stage-intel">
-                    <h2 class="stage-title">@stage.Name</h2>
+                    <div class="stage-heading">
+                        <h2 class="stage-title">@stage.Name</h2>
+                        <div class="challenge-pill" role="note" aria-label="Challenge Level 60, new">
+                            <span>Challenge Level</span>
+                            <b><em>NEW!</em>Lv. 60</b>
+                        </div>
+                    </div>
                     <div class="intel-row">
                         <span>Buffed Attributes</span>
                         <span class="flex flex-wrap justify-end gap-2">
@@ -37,12 +43,13 @@
                         </span>
                     </div>
                     <div class="intel-label">Special Effects</div>
-                    <p class="intel-box">@stage.SpecialEffect</p>
+                    <p class="intel-box">@Highlight(stage.SpecialEffect)</p>
                     <div class="intel-label">Reward Details</div>
                     <div class="intel-box reward-row">
-                        <DiscSlot Set="stage.Set1" ShowPartition="false" Size="64px" />
-                        <DiscSlot Set="stage.Set2" ShowPartition="false" Size="64px" />
-                        <span>2–3 S-Rank Drive Discs per run.<br />Dismantled drops become Hi-Fi Master Copies.</span>
+                        <span class="reward-icon reward-icon--s"><DiscSlot Set="stage.Set1" ShowPartition="false" Size="64px" /><i>S</i></span>
+                        <span class="reward-icon reward-icon--s"><DiscSlot Set="stage.Set2" ShowPartition="false" Size="64px" /><i>S</i></span>
+                        <span class="reward-icon reward-icon--copy"><img src="assets/Item_Hi-Fi_Master_Copy.webp" alt="Hi-Fi Master Copy" /></span>
+                        <span class="reward-note">2–3 S-Rank Drive Discs per run.<br />Dismantled drops become Hi-Fi Master Copies.</span>
                     </div>
                 </div>
             </div>
@@ -129,7 +136,7 @@
         <div class="auto-dismantle-pill" role="note"
              title="Drops below your RV threshold are dismantled as they roll, so only discs worth keeping enter storage.">
             <span class="auto-dismantle-dot"></span>
-            <span>Auto Dismantle<small>Always on</small></span>
+            <span>Auto<br />Dismantle</span>
         </div>
 
         <div class="cleanup-actions">
@@ -195,6 +202,11 @@
     private bool isRunning = false;
     private double runProgress = 0;
     private string? runStatus = null;
+
+    // Percentages in stage intel are green, as in the game.
+    private static MarkupString Highlight(string text) => new(
+        System.Text.RegularExpressions.Regex.Replace(
+            System.Net.WebUtility.HtmlEncode(text), @"\d+(\.\d+)?%", "<strong class=\"buff\">$0</strong>"));
 
     protected override void OnInitialized()
     {
